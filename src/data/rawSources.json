@@ -1,0 +1,57 @@
+[
+  {
+    "source_system": "Dynamics_BC_KD_CH",
+    "record_type": "customer",
+    "data": {
+      "Kundennummer": "KD-10045",
+      "Firmenname": "Alpine Sports AG",
+      "Strasse": "Bergweg 12",
+      "PLZ": "8001",
+      "Ort": "Zürich",
+      "Land": "CH",
+      "Umsatz_YTD": 45000,
+      "Waehrung": "CHF"
+    }
+  },
+  {
+    "source_system": "Navision_Spectra_US",
+    "record_type": "customer",
+    "data": {
+      "CustomerID": "US-993-ALPS",
+      "CompanyName": "Alpine Sports Inc.",
+      "Address1": "12 Mountain Rd",
+      "ZipCode": "8001",
+      "City": "Zurich",
+      "Country": "Switzerland",
+      "RevenueYTD": 51000,
+      "Currency": "USD"
+    }
+  },
+  {
+    "source_system": "Abacus_Optimus_CH",
+    "record_type": "customer",
+    "data": {
+      "Kdnr": "OP-7721",
+      "Name": "Alpine Sports",
+      "Str": "Bergweg 12",
+      "Postleitzahl": "8001",
+      "Stadt": "Zuerich",
+      "Land": "Schweiz",
+      "TotalSales": 12000,
+      "Curr": "CHF"
+    }
+  },
+  {
+    "source_system": "Gestimum_SteriPEN_FR",
+    "record_type": "customer",
+    "data": {
+      "NumClient": "FR-553",
+      "RaisonSociale": "Sports Alpins SARL",
+      "Adresse": "12 Rue de la Montagne",
+      "CodePostal": "8001",
+      "Ville": "Zurich",
+      "ChiffreDaffaires": 30000,
+      "Devise": "EUR"
+    }
+  }
+]

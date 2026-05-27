@@ -1,0 +1,139 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Nexus Platform Gateway",
+    "description": "Central Azure API Management gateway for routing traffic to Nexus micro-frontends and backends.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.nexus.ekz.ch",
+      "description": "Production Azure APIM Endpoint"
+    }
+  ],
+  "paths": {
+    "/pm-api/{path}": {
+      "get": {
+        "summary": "Route to Nexus PM Backend",
+        "description": "Forward traffic to the EKZPPM Phase 1 Azure Container App",
+        "operationId": "proxy-pm-api-get",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Forwarded Response"
+          }
+        },
+        "x-ms-api-management-backend-id": "ekzppm-backend"
+      }
+    },
+    "/cloud-api/{path}": {
+      "get": {
+        "summary": "Route to Nexus Cloud Engine",
+        "description": "Forward traffic to the Phase 2 Azure Container App backend",
+        "operationId": "proxy-cloud-api-get",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Forwarded Response"
+          }
+        },
+        "x-ms-api-management-backend-id": "cloud-engine-backend"
+      }
+    },
+    "/data-api/{path}": {
+      "get": {
+        "summary": "Route to Nexus Data Engine",
+        "description": "Forward traffic to the Phase 3 backend (TBD)",
+        "operationId": "proxy-data-api-get",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Forwarded Response"
+          }
+        },
+        "x-ms-api-management-backend-id": "data-engine-backend"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "azureEntraId": {
+        "type": "oauth2",
+        "description": "Azure Active Directory / Entra ID for Single Sign-On",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+            "scopes": {
+              "api://nexus-platform/user_impersonation": "Access Nexus Platform APIs"
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "azureEntraId": [
+        "api://nexus-platform/user_impersonation"
+      ]
+    }
+  ],
+  "x-ms-api-management-policies": {
+    "inbound": [
+      {
+        "cors": {
+          "allowed-origins": [
+            "https://nexus-platform-strat--gaip.github.app",
+            "https://white-hill-0706a2003.7.azurestaticapps.net",
+            "https://white-stone-0ac66d403.7.azurestaticapps.net"
+          ],
+          "allowed-methods": [
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "OPTIONS"
+          ],
+          "allowed-headers": [
+            "*"
+          ]
+        }
+      },
+      {
+        "validate-jwt": {
+          "header-name": "Authorization",
+          "failed-validation-httpcode": 401,
+          "failed-validation-error-message": "Unauthorized. Entra ID token is missing or invalid.",
+          "openid-config": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"
+        }
+      }
+    ]
+  }
+}
