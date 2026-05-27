@@ -5,7 +5,7 @@ import { AuftraegeTab } from './ekz/AuftraegeTab';
 import { FioriTab } from './ekz/FioriTab';
 import { RisikoTab } from './ekz/RisikoTab';
 import { ManagementTab } from './ekz/ManagementTab';
-import NexusDataEngine from './components/NexusDataEngine';
+import ClarixDataEngine from './components/ClarixDataEngine';
 import BusinessCaseDashboard from './components/BusinessCaseDashboard';
 
 export const EKZ_TABS = [
@@ -36,7 +36,7 @@ export default function EKZDashboard({ activeTab }: { activeTab: string }) {
       {activeTab === 'fiori'        && <FioriTab       projects={projects}                    />}
       {activeTab === 'risiko'       && <RisikoTab      risiken={risiken}     onUpdate={updR}  />}
       {activeTab === 'mgmt'         && <ManagementTab  actions={actions}     onUpdate={updAc} />}
-      {activeTab === 'data_engine'  && <NexusDataEngine />}
+      {activeTab === 'data_engine'  && <ClarixDataEngine />}
       {activeTab === 'business_case'&& <BusinessCaseDashboard />}
     </div>
   );

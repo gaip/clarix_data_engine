@@ -1,6 +1,6 @@
 # Katadyn Group — Konsolidiertes Projektdossier
 > **Erstellt:** 23.–24. April 2026
-> **Autor:** conactive GmbH
+> **Autor:** Clarix
 > **Projekt:** Katadyn Intelligent Data Platform — Machbarkeitsstudie
 > **Status:** IST-Analyse (Phase 1)
 

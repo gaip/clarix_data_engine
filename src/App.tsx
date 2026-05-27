@@ -1,11 +1,10 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { ReactFlow, Background, Controls, applyNodeChanges, applyEdgeChanges, addEdge, Node, Edge, OnNodesChange, OnEdgesChange, OnConnect } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import rawData from './data/rawSources.json';
-import { processRawDataToGoldenRecords } from './data/mdmEngine';
 import BusinessCaseDashboard from './components/BusinessCaseDashboard';
-import NexusDataEngine from './components/NexusDataEngine';
+import ClarixDataEngine from './components/ClarixDataEngine';
 import EKZDashboard, { EKZ_TABS } from './EKZDashboard';
+import MDMStudio from './components/MDMStudio';
 
 const initialNodes: Node[] = [
   {
@@ -96,8 +95,6 @@ function App() {
     (params) => setEdges((eds) => addEdge(params, eds)),
     []
   );
-
-  const goldenRecords = useMemo(() => processRawDataToGoldenRecords(rawData), []);
 
   return (
     <div className="app-container">
@@ -319,120 +316,7 @@ function App() {
         )}
 
         {activeProject === 'katadyn' && activeTab === 'mdm' && (
-          <div className="architecture-panel" style={{ background: 'linear-gradient(145deg, rgba(30,30,40,0.8) 0%, rgba(15,20,30,1) 100%)', border: '1px solid rgba(255,255,255,0.05)', animation: 'fadeIn 0.5s ease-out' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-              <div>
-                <h2 style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: 0 }}>
-                  <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 10px var(--accent)' }}></div>
-                  Data Quality & MDM Engine
-                </h2>
-                <p style={{ color: 'var(--text-secondary)', marginTop: '5px' }}>Live Pipeline: Transforming 4 messy ERP inputs into 1 Golden Record.</p>
-              </div>
-            </div>
-
-            {/* Pipeline Visual */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '40px', background: 'rgba(0,0,0,0.3)', padding: '30px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.03)' }}>
-              
-              {/* Bronze */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '25%' }}>
-                <h4 style={{ color: '#ff6b6b', textAlign: 'center', marginBottom: '10px' }}>Bronze (Raw Sources)</h4>
-                {rawData.map((record, i) => (
-                  <div key={i} style={{ background: 'rgba(255, 107, 107, 0.1)', border: '1px solid rgba(255, 107, 107, 0.2)', padding: '10px', borderRadius: '8px', fontSize: '11px', color: '#ff6b6b' }}>
-                    <strong>{record.source_system}</strong>
-                    <div style={{ opacity: 0.7, marginTop: '4px' }}>Schema: {record.record_type}</div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Arrow */}
-              <div style={{ color: 'var(--text-secondary)', fontSize: '24px', animation: 'pulse 2s infinite' }}>→</div>
-
-              {/* Silver */}
-              <div style={{ width: '30%', textAlign: 'center' }}>
-                <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '20px', borderRadius: '50%', width: '160px', height: '160px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', margin: '0 auto', boxShadow: '0 0 30px rgba(59, 130, 246, 0.1)' }}>
-                  <h4 style={{ color: 'var(--accent)', marginBottom: '10px' }}>Silver Engine</h4>
-                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>• Deduplication</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>• FX Normalization</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>• Survivorship Rules</div>
-                </div>
-              </div>
-
-              {/* Arrow */}
-              <div style={{ color: 'var(--text-secondary)', fontSize: '24px', animation: 'pulse 2s infinite' }}>→</div>
-
-              {/* Gold */}
-              <div style={{ width: '25%', textAlign: 'center' }}>
-                <h4 style={{ color: '#fcc419', marginBottom: '20px' }}>Gold (Business Ready)</h4>
-                <div style={{ background: 'rgba(252, 196, 25, 0.1)', border: '1px solid rgba(252, 196, 25, 0.3)', padding: '20px', borderRadius: '12px', boxShadow: '0 0 20px rgba(252, 196, 25, 0.1)' }}>
-                  <div style={{ fontSize: '32px', marginBottom: '10px' }}>🏆</div>
-                  <strong style={{ color: '#fcc419' }}>1 Golden Record</strong>
-                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '5px' }}>Ready for Dashboarding</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Profile Card & Scorecard */}
-            <div style={{ display: 'flex', gap: '20px' }}>
-              
-              {/* Golden Record Profile */}
-              <div style={{ flex: 2, background: 'var(--bg-primary)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', padding: '24px' }}>
-                <h3 style={{ color: '#fcc419', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px', margin: '0 0 20px 0' }}>
-                  <span style={{ fontSize: '20px' }}>👤</span> {goldenRecords[0]?.company_name || 'Customer'} Profile
-                </h3>
-                
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px' }}>
-                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Entity ID</div>
-                    <div style={{ fontSize: '14px', fontWeight: 500 }}>{goldenRecords[0]?.entity_id}</div>
-                  </div>
-                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px' }}>
-                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px', display: 'flex', justifyContent: 'space-between' }}>
-                      Revenue (CHF) <span style={{ fontSize: '10px', background: 'rgba(59, 130, 246, 0.2)', padding: '2px 6px', borderRadius: '10px', color: 'var(--accent)' }}>Summed from all ERPs</span>
-                    </div>
-                    <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--success)' }}>CHF {goldenRecords[0]?.total_revenue_chf?.toLocaleString()}</div>
-                  </div>
-                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px' }}>
-                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px', display: 'flex', justifyContent: 'space-between' }}>
-                      Address <span style={{ fontSize: '10px', background: 'rgba(255, 107, 107, 0.2)', padding: '2px 6px', borderRadius: '10px', color: '#ff6b6b' }}>Base: Dynamics BC</span>
-                    </div>
-                    <div style={{ fontSize: '14px' }}>{goldenRecords[0]?.address}, {goldenRecords[0]?.postal_code} {goldenRecords[0]?.city}</div>
-                  </div>
-                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px' }}>
-                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px', display: 'flex', justifyContent: 'space-between' }}>
-                      Country <span style={{ fontSize: '10px', background: 'rgba(255, 107, 107, 0.2)', padding: '2px 6px', borderRadius: '10px', color: '#ff6b6b' }}>Base: Dynamics BC</span>
-                    </div>
-                    <div style={{ fontSize: '14px' }}>{goldenRecords[0]?.country}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Data Quality Scorecard */}
-              <div style={{ flex: 1, background: 'var(--bg-primary)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', padding: '24px', display: 'flex', flexDirection: 'column' }}>
-                <h3 style={{ color: 'var(--accent)', marginBottom: '20px', margin: '0 0 20px 0' }}>Quality Scorecard</h3>
-                
-                <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-                  <div style={{ fontSize: '48px', fontWeight: 'bold', color: 'var(--success)', textShadow: '0 0 20px rgba(16, 185, 129, 0.3)' }}>98%</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>AI Confidence Score</div>
-                </div>
-
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '8px' }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>Duplicates Merged</span>
-                    <strong style={{ color: '#fff' }}>4 → 1</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '8px' }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>Currencies Normalized</span>
-                    <strong style={{ color: '#fff' }}>EUR, USD → CHF</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>Missing Fields Filled</span>
-                    <strong style={{ color: '#fff' }}>2</strong>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
+          <MDMStudio />
         )}
 
         {activeProject === 'katadyn' && activeTab === 'data_catalog' && (
@@ -817,7 +701,7 @@ function App() {
 
         {activeProject === 'katadyn' && activeTab === 'data_engine' && (
           <div style={{ animation: 'fadeIn 0.3s ease-in-out' }}>
-            <NexusDataEngine />
+            <ClarixDataEngine />
           </div>
         )}
 

@@ -788,7 +788,7 @@ function QualityTab({ quality }: { quality: QualityScore[] }) {
 const TABS = ['Connectors', 'Pipelines', 'Catalog', 'Quality'] as const;
 type Tab = typeof TABS[number];
 
-export default function NexusDataEngine() {
+export default function ClarixDataEngine() {
   const [activeTab, setActiveTab] = useState<Tab>('Connectors');
   const [sources,   setSources]   = useState<DataSource[]>(FB_SOURCES);
   const [pipelines, setPipelines] = useState<Pipeline[]>(FB_PIPELINES);

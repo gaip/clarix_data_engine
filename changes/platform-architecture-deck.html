@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform — strategy, architecture, build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+  :root{
+    --ink:#1c1b19; --muted:#6f6c66; --hint:#a3a09a;
+    --paper:#faf8f3; --card:#ffffff; --line:#e7e3da; --soft:#f1efe8;
+    --sup:#d85a30; --sup-sat:#f0997b; --sup-ink:#993c1d;
+    --con:#1d9e75; --con-sat:#5dcaa5; --con-ink:#0f6e56;
+    --hub:#185fa5; --hub-soft:#e6f1fb; --hub-ink:#0c447c;
+    --teal-soft:#e1f5ee; --teal-ink:#0f6e56;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:"Hanken Grotesk",sans-serif; -webkit-font-smoothing:antialiased; padding:clamp(20px,4vw,56px);}
+  .wrap{max-width:1040px; margin:0 auto;}
+  .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--hint); margin:0 0 8px;}
+  h1{font-family:"Fraunces",serif; font-weight:500; font-size:clamp(26px,4vw,40px); line-height:1.05; margin:0; letter-spacing:-.01em;}
+  .lede{font-size:16px; color:var(--muted); margin:12px 0 0; max-width:62ch; line-height:1.6;}
+  .tabs{display:flex; flex-wrap:wrap; gap:8px; margin:30px 0 26px; border-bottom:1px solid var(--line); padding-bottom:0;}
+  .tab{font-family:inherit; font-size:14.5px; font-weight:500; color:var(--muted); background:none; border:none; border-bottom:2px solid transparent; padding:10px 6px 14px; margin-bottom:-1px; cursor:pointer; display:flex; align-items:center; gap:9px;}
+  .tab .n{font-family:"Fraunces",serif; font-size:13px; width:22px; height:22px; border-radius:50%; background:var(--soft); color:var(--muted); display:flex; align-items:center; justify-content:center;}
+  .tab:hover{color:var(--ink);}
+  .tab.active{color:var(--ink); border-bottom-color:var(--ink);}
+  .tab.active .n{background:var(--ink); color:#fff;}
+  .view{display:none; animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+  h2{font-family:"Fraunces",serif; font-weight:500; font-size:24px; margin:0 0 6px; letter-spacing:-.01em;}
+  .cap{font-size:15px; color:var(--muted); line-height:1.6; margin:0 0 22px; max-width:64ch;}
+  button.act{font-family:inherit; font-size:14px; font-weight:500; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:border-color .15s, transform .05s;}
+  button.act:hover{border-color:#cfc9bd;} button.act:active{transform:scale(.98);}
+  button.act svg{width:15px; height:15px;}
+  .bar{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:18px;}
+  .spacer{flex:1;}
+  .legend{display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--muted);}
+  .dot{width:11px; height:11px; border-radius:50%;}
+  .metrics{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px;}
+  .metric{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px;}
+  .metric .k{font-size:13px; color:var(--muted); margin-bottom:6px;}
+  .metric .v{font-family:"Fraunces",serif; font-size:32px; font-weight:500; line-height:1; letter-spacing:-.01em;}
+  .metric .v span{font-size:14px; color:var(--hint); font-family:"Hanken Grotesk",sans-serif;}
+  .stage{background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden;}
+  svg.net{width:100%; height:auto; display:block; cursor:grab;}
+  .pf-label{font-size:14px; font-weight:600; fill:#fff; font-family:"Hanken Grotesk",sans-serif;}
+  .note{margin-top:20px; font-size:14px; color:var(--muted); line-height:1.65; max-width:72ch;}
+  .note b{color:var(--ink); font-weight:600;}
+  /* decision */
+  .sliders{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:11px 22px; margin-bottom:24px;}
+  .srow{display:flex; align-items:center; gap:12px;}
+  .srow label{font-size:14px; min-width:130px; color:var(--muted);}
+  .srow input[type=range]{flex:1; accent-color:var(--ink);}
+  .srow .out{font-size:14px; font-weight:600; min-width:14px; text-align:right;}
+  .dcards{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px;}
+  .dcard{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px;}
+  .dcard.win{border:2px solid var(--hub); padding:17px 19px;}
+  .badge{display:inline-block; background:var(--hub-soft); color:var(--hub-ink); font-size:12px; font-weight:600; padding:3px 11px; border-radius:8px; margin-bottom:9px;}
+  .dname{font-size:16px; font-weight:600; margin-bottom:8px;}
+  .dscore{font-family:"Fraunces",serif; font-size:36px; font-weight:500; line-height:1; margin:4px 0 12px;}
+  .dscore span{font-size:15px; color:var(--hint); font-family:"Hanken Grotesk",sans-serif;}
+  .track{height:7px; background:var(--soft); border-radius:99px; overflow:hidden; margin-bottom:12px;}
+  .fillb{height:100%; background:var(--hub);}
+  .dsmall{font-size:13px; color:var(--muted);}
+  /* arch */
+  .lbl{font-size:12px; letter-spacing:.04em; color:var(--hint); margin:18px 0 8px;}
+  .zrow{display:grid; gap:11px;}
+  .zbox{background:var(--card); border:1px solid var(--line); border-radius:13px; padding:12px 14px; cursor:pointer; transition:border-color .15s;}
+  .zbox:hover{border-color:#cfc9bd;}
+  .zbox.on{border:2px solid var(--hub); padding:11px 13px;}
+  .ztitle{font-size:14.5px; font-weight:600; margin-bottom:8px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{font-size:11.5px; padding:3px 9px; border-radius:99px;}
+  .hubband{background:var(--card); border:2px solid var(--hub); border-radius:13px; padding:14px;}
+  #za-panel{background:var(--soft); border-radius:16px; padding:18px 22px; margin-bottom:22px; min-height:92px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Platform business case</p>
+  <h1>One strategy, three layers</h1>
+  <p class="lede">The same platform decision viewed at five layers: the business model that creates value, the target architecture that delivers it, the data platform built underneath, the economics that turn it into money, and the global identity that ties them together. Move between the layers below.</p>
+
+  <nav class="tabs">
+    <button class="tab active" data-v="net"><span class="n">1</span> Network effect</button>
+    <button class="tab" data-v="arch"><span class="n">2</span> Target architecture</button>
+    <button class="tab" data-v="dec"><span class="n">3</span> Platform decision</button>
+    <button class="tab" data-v="econ"><span class="n">4</span> Economics</button>
+    <button class="tab" data-v="id"><span class="n">5</span> Global identity</button>
+  </nav>
+
+  <!-- LAYER 1 -->
+  <section class="view active" id="view-net">
+    <h2>The network effect</h2>
+    <p class="cap">Every supplier and consumer joins carrying its own network. Value scales with the square of participants, not linearly — the engine of any two-sided platform. Add participants and drag the nodes.</p>
+    <div class="bar">
+      <button class="act" id="nm-sup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Supplier</button>
+      <button class="act" id="nm-con"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Consumer</button>
+      <button class="act" id="nm-reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Reset</button>
+      <span class="spacer"></span>
+      <span class="legend"><span class="dot" style="background:var(--sup)"></span> suppliers</span>
+      <span class="legend"><span class="dot" style="background:var(--con)"></span> consumers</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="k">Participants</div><div class="v" id="nm-part">8</div></div>
+      <div class="metric"><div class="k">Potential links</div><div class="v" id="nm-links">28</div></div>
+      <div class="metric"><div class="k">Network value (n²)</div><div class="v" id="nm-val">64</div></div>
+    </div>
+    <div class="stage"><svg class="net" id="nm-net" viewBox="0 0 1000 540"></svg></div>
+    <p class="note"><b>Why it compounds.</b> Metcalfe's law: doubling the network roughly quadruples its worth. That gap is why platforms are brutal to start (cold-start) and near-unassailable once they tip.</p>
+  </section>
+
+  <!-- LAYER 2 -->
+  <section class="view" id="view-arch">
+    <h2>Target architecture</h2>
+    <p class="cap">The capability map that delivers the model — organised around a central data hub. Click any core system or operational domain to see the data contracts it exchanges with the hub (the boxes are easy; these exchanges are the hard part).</p>
+    <div id="za-panel">
+      <div class="dsmall" style="margin-bottom:4px;">Data hub exchange</div>
+      <div style="font-size:15px;">Click any system or domain to see what it reads from and writes to the central <b>Datendrehscheibe</b>.</div>
+    </div>
+    <div class="lbl">Core systems</div>
+    <div class="zrow" id="za-core" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));"></div>
+    <div class="lbl">Data &amp; integration hub</div>
+    <div class="hubband"><div class="ztitle">Datendrehscheibe</div><div class="chips" id="za-hub"></div></div>
+    <div class="lbl">Operational domains</div>
+    <div class="zrow" id="za-ops" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));"></div>
+    <div class="lbl">Financial services &amp; insurance</div>
+    <div class="zrow" id="za-fin" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));"></div>
+    <div class="lbl">Channels in &amp; commerce out</div>
+    <div class="zrow" id="za-edge" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));"></div>
+    <p class="note"><b>The hinge.</b> That data hub band is precisely what layer 3 — the platform decision — has to build.</p>
+  </section>
+
+  <!-- LAYER 3 -->
+  <section class="view" id="view-dec">
+    <h2>Platform decision</h2>
+    <p class="cap">Which Azure stack builds the data hub. Weight what your project actually cares about and watch the recommendation shift — at equal weights none is a slam-dunk, which is honest.</p>
+    <div class="sliders" id="dt-sliders"></div>
+    <div class="dcards" id="dt-cards"></div>
+    <p class="note"><b>Caveat.</b> Both Synapse-based options carry roadmap risk — Microsoft now directs new investment to Fabric. Scores are reasoned estimates; adjust to your team's view.</p>
+  </section>
+
+  <!-- LAYER 4 -->
+  <section class="view" id="view-econ">
+    <h2>Economics</h2>
+    <p class="cap">The same model as money. Participants create match liquidity, liquidity drives gross merchandise value (GMV), and the platform's take rate converts GMV into revenue. Move the sliders to feel the unit economics.</p>
+    <div class="sliders">
+      <div class="srow"><label>Active suppliers</label><input type="range" id="ec-sup" min="20" max="1000" step="10" value="150"><span class="out" id="ec-o-sup">150</span></div>
+      <div class="srow"><label>Active consumers</label><input type="range" id="ec-con" min="500" max="60000" step="500" value="12000"><span class="out" id="ec-o-con">12k</span></div>
+      <div class="srow"><label>Avg order (CHF)</label><input type="range" id="ec-aov" min="10" max="300" step="5" value="45"><span class="out" id="ec-o-aov">45</span></div>
+      <div class="srow"><label>Orders / consumer·mo</label><input type="range" id="ec-ord" min="1" max="20" step="1" value="4"><span class="out" id="ec-o-ord">4</span></div>
+      <div class="srow"><label>Take rate</label><input type="range" id="ec-take" min="1" max="30" step="1" value="12"><span class="out" id="ec-o-take">12%</span></div>
+    </div>
+    <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">
+      <div class="metric"><div class="k">Monthly GMV</div><div class="v" id="ec-gmv">—</div></div>
+      <div class="metric" style="background:var(--hub-soft);"><div class="k" style="color:var(--hub-ink);">Platform revenue / mo</div><div class="v" id="ec-rev" style="color:var(--hub-ink);">—</div></div>
+      <div class="metric"><div class="k">Annual run-rate</div><div class="v" id="ec-arr">—</div></div>
+      <div class="metric"><div class="k">Match liquidity</div><div class="v" id="ec-liq">—</div></div>
+    </div>
+    <div style="margin:6px 0 8px; font-size:13px; color:var(--muted);">Where each franc of GMV goes</div>
+    <div style="display:flex; height:34px; border-radius:10px; overflow:hidden; border:1px solid var(--line);">
+      <div id="ec-bar-take" style="background:var(--hub); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12.5px; font-weight:500;"></div>
+      <div id="ec-bar-sup" style="background:var(--soft); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12.5px;"></div>
+    </div>
+    <p class="note"><b>Read it three ways.</b> Starve suppliers (drag low) and liquidity — so GMV — collapses though demand is unchanged: the cold-start problem in francs. Push take rate to 30% and revenue spikes, but that's where suppliers defect. And once liquidity is high, every added consumer flows almost entirely to revenue — the operating leverage that earns platforms their valuation multiples.</p>
+  </section>
+
+  <!-- LAYER 5 -->
+  <section class="view" id="view-id">
+    <h2>Global identity</h2>
+    <p class="cap">The single account that ties the other four layers together — one login, one recognised person, everywhere. It is the wiring that lets the network effect compound across brands.</p>
+    <div style="display:flex; flex-wrap:wrap; align-items:stretch; gap:8px;">
+      <div style="flex:1 1 150px; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:13px 14px;">
+        <div style="font-size:11px; letter-spacing:.05em; color:var(--hint); margin-bottom:6px;">STEP 1</div>
+        <div style="font-size:14.5px; font-weight:600; margin-bottom:5px;">Channels</div>
+        <div style="font-size:13px; color:var(--muted); line-height:1.45;">Web shops, guest apps, POS, reservations</div>
+      </div>
+      <div style="display:flex; align-items:center; color:var(--hint); font-size:18px;">→</div>
+      <div style="flex:1 1 150px; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:13px 14px;">
+        <div style="font-size:11px; letter-spacing:.05em; color:var(--hint); margin-bottom:6px;">STEP 2</div>
+        <div style="font-size:14.5px; font-weight:600; margin-bottom:5px;">CIAM / SSO</div>
+        <div style="font-size:13px; color:var(--muted); line-height:1.45;">One credential · OIDC/OAuth2 · MFA</div>
+      </div>
+      <div style="display:flex; align-items:center; color:var(--hint); font-size:18px;">→</div>
+      <div style="flex:1 1 150px; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:13px 14px;">
+        <div style="font-size:11px; letter-spacing:.05em; color:var(--hint); margin-bottom:6px;">STEP 3</div>
+        <div style="font-size:14.5px; font-weight:600; margin-bottom:5px;">Identity resolution</div>
+        <div style="font-size:13px; color:var(--muted); line-height:1.45;">Match on email/phone, then fuzzy name &amp; address</div>
+      </div>
+      <div style="display:flex; align-items:center; color:var(--hint); font-size:18px;">→</div>
+      <div style="flex:1 1 150px; background:var(--card); border:2px solid var(--hub); border-radius:13px; padding:12px 13px;">
+        <div style="font-size:11px; letter-spacing:.05em; color:var(--hub-ink); margin-bottom:6px;">STEP 4</div>
+        <div style="font-size:14.5px; font-weight:600; margin-bottom:5px; color:var(--hub-ink);">Golden record</div>
+        <div style="font-size:13px; color:var(--hub-ink); line-height:1.45;">One global customer ID, re-published to every system</div>
+      </div>
+      <div style="display:flex; align-items:center; color:var(--hint); font-size:18px;">→</div>
+      <div style="flex:1 1 150px; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:13px 14px;">
+        <div style="font-size:11px; letter-spacing:.05em; color:var(--hint); margin-bottom:6px;">STEP 5</div>
+        <div style="font-size:14.5px; font-weight:600; margin-bottom:5px;">Regional data &amp; consent</div>
+        <div style="font-size:13px; color:var(--muted); line-height:1.45;">PII per region (EU · CH · …) with per-jurisdiction consent</div>
+      </div>
+    </div>
+    <div style="margin-top:20px; background:var(--hub-soft); border-radius:14px; padding:16px 20px;">
+      <div style="color:var(--hub-ink); font-weight:600; font-size:14.5px; margin-bottom:5px;">Why it turns the flywheel</div>
+      <div style="font-size:14.5px; color:var(--hub-ink); line-height:1.55;">A guest who books a hotel becomes a known consumer for gastro, events and the web shops automatically — the same person now transacts on multiple sides of the platform. In the economics layer that shows up as higher orders-per-consumer from the same headcount: the cross-brand network effect, wired through one account.</div>
+    </div>
+    <p class="note"><b>One identity, regional data.</b> The global customer ID is a non-personal key; the personal data itself lives in per-region stores with consent tracked per jurisdiction — reconciling "one account worldwide" with GDPR and the Swiss FADP. Steps 3–4 sit inside the Datendrehscheibe's Master Data Mgmt; steps 1–2 are the User-Mgmt &amp; IAM box from layer 2.</p>
+  </section>
+
+  <p class="note" style="margin-top:34px; border-top:1px solid var(--line); padding-top:18px;">Capability detail and data-exchange contracts are a reasoned reconstruction from the source slides — edit to match the actual design.</p>
+</div>
+
+<script>
+/* ---- tabs ---- */
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active");});
+    document.querySelectorAll(".view").forEach(function(x){x.classList.remove("active");});
+    t.classList.add("active");
+    document.getElementById("view-"+t.dataset.v).classList.add("active");
+    if(t.dataset.v==="net" && window.__nmKick) window.__nmKick();
+  });
+});
+
+/* ---- LAYER 1: network effect ---- */
+(function(){
+  var W=1000,H=540, svg=d3.select("#nm-net");
+  var SUP="#d85a30",SUP_SAT="#f0997b",SUP_INK="#993c1d",CON="#1d9e75",CON_SAT="#5dcaa5",CON_INK="#0f6e56",HUB="#185fa5";
+  var nodes=[],links=[],pid=0,linkSel,nodeSel,sim;
+  function platform(){nodes.push({id:"P",type:"platform",r:0,fx:W/2,fy:H/2});}
+  function addP(side){pid++;var id="p"+pid;nodes.push({id:id,type:side,r:13});links.push({source:id,target:"P",strong:true});
+    var k=4+Math.floor(Math.random()*4);for(var i=0;i<k;i++){var sid=id+"s"+i;nodes.push({id:sid,type:side+"-sat",r:5,parent:id});links.push({source:sid,target:id});}
+    var sats=nodes.filter(function(n){return n.parent===id;});for(var a=0;a<sats.length;a++){if(Math.random()<0.55&&a+1<sats.length)links.push({source:sats[a].id,target:sats[a+1].id,weak:true});}}
+  function build(s,c){nodes=[];links=[];pid=0;platform();for(var i=0;i<s;i++)addP("supplier");for(var j=0;j<c;j++)addP("consumer");}
+  function fill(n){if(n.type==="platform")return HUB;if(n.type==="supplier")return SUP;if(n.type==="consumer")return CON;if(n.type==="supplier-sat")return SUP_SAT;return CON_SAT;}
+  function strk(n){if(n.type==="supplier")return SUP_INK;if(n.type==="consumer")return CON_INK;return "none";}
+  function count(){return nodes.filter(function(n){return n.type==="supplier"||n.type==="consumer";}).length;}
+  function metrics(){var p=count();document.getElementById("nm-part").textContent=p;document.getElementById("nm-links").textContent=Math.round(p*(p-1)/2);document.getElementById("nm-val").textContent=Math.round(p*p);}
+  function render(){
+    var lk=svg.selectAll("line.lk").data(links,function(d){return (d.source.id||d.source)+"-"+(d.target.id||d.target);});
+    lk.exit().remove();
+    lk.enter().insert("line",":first-child").attr("class","lk").attr("stroke","#cdc8bd").merge(lk)
+      .attr("stroke-width",function(d){return d.strong?2.4:(d.weak?0.8:1.2);}).attr("stroke-opacity",function(d){return d.weak?0.45:0.85;});
+    linkSel=svg.selectAll("line.lk");
+    var nd=svg.selectAll("g.nd").data(nodes,function(d){return d.id;});
+    nd.exit().remove();
+    var ent=nd.enter().append("g").attr("class","nd").style("cursor","grab");
+    ent.filter(function(d){return d.type==="platform";}).each(function(){var g=d3.select(this);
+      g.append("rect").attr("width",94).attr("height",34).attr("x",-47).attr("y",-17).attr("rx",8).attr("fill",HUB);
+      g.append("text").attr("class","pf-label").text("Platform").attr("text-anchor","middle").attr("dy",5);});
+    ent.filter(function(d){return d.type!=="platform";}).append("circle").attr("r",function(d){return d.r;}).attr("fill",function(d){return fill(d);}).attr("stroke",function(d){return strk(d);}).attr("stroke-width",2);
+    nodeSel=svg.selectAll("g.nd").merge(ent);
+    nodeSel.call(d3.drag()
+      .on("start",function(e,d){if(!e.active)sim.alphaTarget(0.3).restart();if(d.type!=="platform"){d.fx=d.x;d.fy=d.y;}})
+      .on("drag",function(e,d){if(d.type!=="platform"){d.fx=e.x;d.fy=e.y;}})
+      .on("end",function(e,d){if(!e.active)sim.alphaTarget(0);if(d.type!=="platform"){d.fx=null;d.fy=null;}}));
+    metrics();
+  }
+  function tick(){
+    linkSel.attr("x1",function(d){return d.source.x;}).attr("y1",function(d){return d.source.y;}).attr("x2",function(d){return d.target.x;}).attr("y2",function(d){return d.target.y;});
+    nodeSel.attr("transform",function(d){d.x=Math.max(d.r+6,Math.min(W-d.r-6,d.x));d.y=Math.max(d.r+6,Math.min(H-d.r-6,d.y));return "translate("+d.x+","+d.y+")";});
+  }
+  function start(){sim=d3.forceSimulation(nodes)
+    .force("link",d3.forceLink(links).id(function(d){return d.id;}).distance(function(d){return d.strong?180:(d.weak?26:42);}).strength(function(d){return d.strong?0.45:0.85;}))
+    .force("charge",d3.forceManyBody().strength(function(d){return d.type==="platform"?-300:-70;}))
+    .force("collide",d3.forceCollide().radius(function(d){return d.r+6;}))
+    .force("x",d3.forceX(function(d){if(d.type==="platform")return W/2;var s=d.type.indexOf("supplier")===0?0.24:0.76;return W*s;}).strength(0.13))
+    .force("y",d3.forceY(H/2).strength(0.035)).on("tick",tick);}
+  function refresh(){render();sim.nodes(nodes);sim.force("link").links(links);sim.alpha(0.7).restart();}
+  build(4,4);start();render();sim.alpha(1).restart();
+  window.__nmKick=function(){sim.alpha(0.3).restart();};
+  document.getElementById("nm-sup").onclick=function(){if(count()>=22)return;addP("supplier");refresh();};
+  document.getElementById("nm-con").onclick=function(){if(count()>=22)return;addP("consumer");refresh();};
+  document.getElementById("nm-reset").onclick=function(){build(4,4);refresh();};
+})();
+
+/* ---- LAYER 2: architecture ---- */
+(function(){
+  var BLUE={f:"#e6f1fb",t:"#0c447c"},TEAL={f:"#e1f5ee",t:"#0f6e56"},GRAY={f:"#f1efe8",t:"#444441"};
+  function chips(a,c){return a.map(function(x){return '<span class="chip" style="background:'+c.f+';color:'+c.t+'">'+x+'</span>';}).join("");}
+  document.getElementById("za-hub").innerHTML=chips(["Data Services","Daten-Konsolidierung","Daten-Produkte","Master Data Mgmt","Planning & Forecast","AI & ML"],GRAY);
+  var core=[
+    {id:"erp",name:"Kern-ERP",col:BLUE,caps:["FiBu","Debitoren/Kreditoren","WaWi","HR & Payroll","Einkauf"],reads:["Sales & purchasing volumes from every domain"],writes:["Master data: items, prices, vendors, GL postings"]},
+    {id:"crm",name:"Kern-CRM",col:BLUE,caps:["Gäste & Kunden B2B","Marketing","Service Mgmt","Leads"],reads:["Guest & touchpoint events from PMS, POS, channels"],writes:["Customer master, segments, campaign data"]},
+    {id:"col",name:"Collaboration",col:BLUE,caps:["Workflows","Projektmgmt"],reads:["Workflow triggers from operational domains"],writes:["Task status, project outputs"]}
+  ];
+  var ops=[
+    {id:"pms",name:"Hotellerie (PMS)",col:TEAL,caps:["Reservation & Rechnung","Gästestamm","Check-in/out","Belegungsplan","Housekeeping"],reads:["Articles & prices, room availability"],writes:["Reservations, guest master, occupancy, revenue (Beleg)"]},
+    {id:"gms",name:"Gastro (GMS)",col:TEAL,caps:["Rezepte","Artikel & Preise","Menüplan","Einkaufsbedarf","Workforce"],reads:["Materials & stock, vendor data"],writes:["Sales (Beleg), purchasing needs, recipe costs"]},
+    {id:"evt",name:"Event-Mgmt",col:TEAL,caps:["Eventplanung","Kundenstamm","Commerce","Location-Mgmt"],reads:["Offers & prices, location availability"],writes:["Event plans, bookings, customer master"]},
+    {id:"kita",name:"Kita-Admin",col:TEAL,caps:["Angebot / Preise","Kundenstamm","Kitaplatz-Mgmt","Workforce"],reads:["Offers & prices"],writes:["Placements, customer master, attendance"]}
+  ];
+  var edge=[
+    {id:"chan",name:"Channels in",col:GRAY,caps:["B2C Marketplaces","Tisch-/Hotel-Reservation","Food-Automaten","Payment Acquirers"],reads:["Live availability, prices"],writes:["Bookings, orders, payment events"]},
+    {id:"comm",name:"Commerce & POS",col:GRAY,caps:["CMS / PIM & DAM","Kasse / POS","IAM","Terminals","Waagen & Kameras"],reads:["Article & price data, customer identity"],writes:["Transactions, cart, reconciliation"]}
+  ];
+  var FIN={f:"#faeeda",t:"#854f0b"};
+  var fin=[
+    {id:"finx",name:"Finance",col:FIN,caps:["Payments & Wallet","BNPL / Financing","Loyalty credits","Settlements"],reads:["Customer identity & transaction history"],writes:["Payment events, balances, credit decisions"]},
+    {id:"vers",name:"Versicherungen",col:FIN,caps:["Reise- & Storno-Schutz","Event-Versicherung","Policen","Schäden / Claims"],reads:["Booking & customer data, risk signals"],writes:["Policies, premiums, claims status"]}
+  ];
+  function build(cid,arr){var c=document.getElementById(cid);arr.forEach(function(d){var el=document.createElement("div");el.className="zbox";
+    el.innerHTML='<div class="ztitle">'+d.name+'</div><div class="chips">'+chips(d.caps,d.col)+'</div>';
+    el.addEventListener("click",function(){sel(d,el);});c.appendChild(el);});}
+  build("za-core",core);build("za-ops",ops);build("za-edge",edge);build("za-fin",fin);
+  function sel(d,el){
+    document.querySelectorAll("#view-arch .zbox").forEach(function(x){x.classList.remove("on");});el.classList.add("on");
+    document.getElementById("za-panel").innerHTML=
+      '<div class="dsmall" style="margin-bottom:7px;">'+d.name+' × Datendrehscheibe</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">'+
+      '<div><div style="font-size:12px;color:#185fa5;margin-bottom:5px;font-weight:600;">↓ reads from hub</div>'+d.reads.map(function(r){return '<div style="font-size:14.5px;">'+r+'</div>';}).join("")+'</div>'+
+      '<div><div style="font-size:12px;color:#0f6e56;margin-bottom:5px;font-weight:600;">↑ writes to hub</div>'+d.writes.map(function(r){return '<div style="font-size:14.5px;">'+r+'</div>';}).join("")+'</div></div>';
+  }
+})();
+
+/* ---- LAYER 3: platform decision ---- */
+(function(){
+  var crit=[{k:"ops",l:"Ops simplicity"},{k:"power",l:"Data-eng / ML power"},{k:"rt",l:"Real-time / streaming"},{k:"cost",l:"Cost control"},{k:"ttv",l:"Time-to-value"},{k:"road",l:"Roadmap safety"}];
+  var variants=[
+    {name:"Microsoft Fabric",sc:{ops:5,power:3,rt:4,cost:2,ttv:5,road:5}},
+    {name:"Databricks + Synapse",sc:{ops:2,power:5,rt:4,cost:3,ttv:2,road:3}},
+    {name:"Classic Azure-native",sc:{ops:1,power:3,rt:5,cost:5,ttv:1,road:2}}
+  ];
+  var w={ops:3,power:3,rt:3,cost:3,ttv:3,road:3};
+  var sl=document.getElementById("dt-sliders");
+  crit.forEach(function(c){var row=document.createElement("div");row.className="srow";
+    row.innerHTML='<label>'+c.l+'</label><input type="range" min="0" max="5" step="1" value="3" id="dt-'+c.k+'"><span class="out" id="dt-out-'+c.k+'">3</span>';
+    sl.appendChild(row);
+    row.querySelector("input").addEventListener("input",function(e){w[c.k]=+e.target.value;document.getElementById("dt-out-"+c.k).textContent=w[c.k];render();});});
+  function score(v){var t=0,m=0;crit.forEach(function(c){t+=w[c.k]*v.sc[c.k];m+=w[c.k]*5;});return m===0?0:Math.round(t/m*100);}
+  function strongest(v){var b=crit[0],bv=-1;crit.forEach(function(c){if(v.sc[c.k]>bv){bv=v.sc[c.k];b=c;}});return b.l.toLowerCase();}
+  var cards=document.getElementById("dt-cards");
+  function render(){var scored=variants.map(function(v){return {v:v,s:score(v)};});var top=Math.max.apply(null,scored.map(function(x){return x.s;}));
+    cards.innerHTML="";scored.forEach(function(x){var win=x.s===top;var d=document.createElement("div");d.className="dcard"+(win?" win":"");
+      d.innerHTML=(win?'<div class="badge">Best fit</div>':'<div style="height:25px"></div>')+
+        '<div class="dname">'+x.v.name+'</div><div class="dscore">'+x.s+'<span>%</span></div>'+
+        '<div class="track"><div class="fillb" style="width:'+x.s+'%"></div></div>'+
+        '<div class="dsmall">strongest on '+strongest(x.v)+'</div>';
+      cards.appendChild(d);});}
+  render();
+})();
+
+/* ---- LAYER 4: economics ---- */
+(function(){
+  var chf=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF',maximumFractionDigits:0});
+  function fmtBig(n){if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return Math.round(n/1e3)+'k';return Math.round(n);}
+  var ids=["sup","con","aov","ord","take"];
+  function val(k){return +document.getElementById("ec-"+k).value;}
+  function calc(){
+    var S=val("sup"),C=val("con"),AOV=val("aov"),ORD=val("ord"),TAKE=val("take")/100;
+    document.getElementById("ec-o-sup").textContent=S;
+    document.getElementById("ec-o-con").textContent=fmtBig(C);
+    document.getElementById("ec-o-aov").textContent=AOV;
+    document.getElementById("ec-o-ord").textContent=ORD;
+    document.getElementById("ec-o-take").textContent=val("take")+"%";
+    var liq=Math.max(0.25,Math.min(0.98,S/(S+C/250)));
+    var gmv=C*ORD*AOV*liq, rev=gmv*TAKE;
+    document.getElementById("ec-gmv").textContent=chf.format(Math.round(gmv));
+    document.getElementById("ec-rev").textContent=chf.format(Math.round(rev));
+    document.getElementById("ec-arr").textContent=chf.format(Math.round(rev*12));
+    document.getElementById("ec-liq").textContent=Math.round(liq*100)+"%";
+    var tp=val("take"),bt=document.getElementById("ec-bar-take"),bs=document.getElementById("ec-bar-sup");
+    bt.style.width=tp+"%";bs.style.width=(100-tp)+"%";
+    bt.textContent=tp>=8?("Platform "+tp+"%"):tp+"%";
+    bs.textContent=(100-tp>=14)?("Suppliers "+(100-tp)+"%"):"";
+  }
+  ids.forEach(function(k){document.getElementById("ec-"+k).addEventListener("input",calc);});
+  calc();
+})();
+</script>
+</body>
+</html>

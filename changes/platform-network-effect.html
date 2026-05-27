@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform Business Model — Network Effect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+  :root{
+    --ink:#1c1b19; --muted:#6f6c66; --hint:#a3a09a;
+    --paper:#faf8f3; --card:#ffffff; --line:#e7e3da;
+    --sup:#d85a30; --sup-sat:#f0997b; --sup-ink:#993c1d;
+    --con:#1d9e75; --con-sat:#5dcaa5; --con-ink:#0f6e56;
+    --hub:#185fa5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Hanken Grotesk",sans-serif; -webkit-font-smoothing:antialiased;
+    padding:clamp(20px,4vw,56px);
+  }
+  .wrap{max-width:1040px; margin:0 auto;}
+  header{margin-bottom:28px;}
+  .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--hint); margin:0 0 8px;}
+  h1{font-family:"Fraunces",serif; font-weight:500; font-size:clamp(28px,4.5vw,44px); line-height:1.05; margin:0; letter-spacing:-.01em;}
+  .sub{font-size:16px; color:var(--muted); margin:12px 0 0; max-width:58ch; line-height:1.6;}
+  .bar{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:28px 0 18px;}
+  button{
+    font-family:inherit; font-size:14px; font-weight:500; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:9px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+    transition:border-color .15s, transform .05s;
+  }
+  button:hover{border-color:#cfc9bd;}
+  button:active{transform:scale(.98);}
+  button svg{width:15px; height:15px;}
+  .spacer{flex:1;}
+  .legend{display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--muted);}
+  .dot{width:11px; height:11px; border-radius:50%;}
+  .metrics{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px;}
+  .metric{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px;}
+  .metric .k{font-size:13px; color:var(--muted); margin-bottom:6px;}
+  .metric .v{font-family:"Fraunces",serif; font-size:34px; font-weight:500; line-height:1; letter-spacing:-.01em;}
+  .metric .v span{font-size:15px; color:var(--hint); font-family:"Hanken Grotesk",sans-serif;}
+  .stage{background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden;}
+  svg.net{width:100%; height:auto; display:block; cursor:grab;}
+  .pf-label{font-family:"Hanken Grotesk",sans-serif; font-size:14px; font-weight:600; fill:#fff;}
+  footer{margin-top:22px; font-size:13.5px; color:var(--muted); line-height:1.65; max-width:72ch;}
+  footer b{font-weight:600; color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Platform business model</p>
+    <h1>The network effect</h1>
+    <p class="sub">Every supplier and consumer joins the platform carrying its own network. Add participants and watch the platform's value grow quadratically, not linearly — the engine behind every two-sided marketplace.</p>
+  </header>
+
+  <div class="bar">
+    <button id="add-sup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Supplier</button>
+    <button id="add-con"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Consumer</button>
+    <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Reset</button>
+    <span class="spacer"></span>
+    <span class="legend"><span class="dot" style="background:var(--sup)"></span> suppliers</span>
+    <span class="legend"><span class="dot" style="background:var(--con)"></span> consumers</span>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="k">Participants</div><div class="v" id="m-part">8</div></div>
+    <div class="metric"><div class="k">Potential links</div><div class="v" id="m-links">28</div></div>
+    <div class="metric"><div class="k">Network value (n²)</div><div class="v" id="m-val">64</div></div>
+  </div>
+
+  <div class="stage">
+    <svg class="net" id="net" viewBox="0 0 1000 560"></svg>
+  </div>
+
+  <footer>
+    <b>Why it compounds.</b> Value scales with the square of participants (Metcalfe's law): doubling the network roughly quadruples its worth. That gap is why platforms are brutal to start — the cold-start problem — and near-unassailable once they tip. Drag any node to feel the mesh respond.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var W=1000,H=560, svg=d3.select("#net");
+  var SUP="#d85a30", SUP_SAT="#f0997b", SUP_INK="#993c1d";
+  var CON="#1d9e75", CON_SAT="#5dcaa5", CON_INK="#0f6e56";
+  var HUB="#185fa5";
+  var nodes=[], links=[], pid=0, linkSel, nodeSel, sim;
+
+  function platform(){ nodes.push({id:"P", type:"platform", r:0, fx:W/2, fy:H/2}); }
+
+  function addParticipant(side){
+    pid++; var id="p"+pid;
+    nodes.push({id:id, type:side, r:13});
+    links.push({source:id, target:"P", strong:true});
+    var k=4+Math.floor(Math.random()*4);
+    for(var i=0;i<k;i++){
+      var sid=id+"s"+i;
+      nodes.push({id:sid, type:side+"-sat", r:5, parent:id});
+      links.push({source:sid, target:id});
+    }
+    var sats=nodes.filter(function(n){return n.parent===id;});
+    for(var a=0;a<sats.length;a++){
+      if(Math.random()<0.55 && a+1<sats.length) links.push({source:sats[a].id, target:sats[a+1].id, weak:true});
+    }
+  }
+
+  function build(s,c){ nodes=[]; links=[]; pid=0; platform(); for(var i=0;i<s;i++) addParticipant("supplier"); for(var j=0;j<c;j++) addParticipant("consumer"); }
+
+  function fill(n){
+    if(n.type==="platform") return HUB;
+    if(n.type==="supplier") return SUP;
+    if(n.type==="consumer") return CON;
+    if(n.type==="supplier-sat") return SUP_SAT;
+    return CON_SAT;
+  }
+  function stroke(n){ if(n.type==="supplier") return SUP_INK; if(n.type==="consumer") return CON_INK; return "none"; }
+
+  function metrics(){
+    var p=nodes.filter(function(n){return n.type==="supplier"||n.type==="consumer";}).length;
+    document.getElementById("m-part").textContent=p;
+    document.getElementById("m-links").textContent=Math.round(p*(p-1)/2);
+    document.getElementById("m-val").innerHTML=Math.round(p*p);
+  }
+
+  function render(){
+    var lk=svg.selectAll("line.lk").data(links, function(d){return (d.source.id||d.source)+"-"+(d.target.id||d.target);});
+    lk.exit().remove();
+    lk.enter().insert("line",":first-child").attr("class","lk").attr("stroke","#cdc8bd")
+      .merge(lk)
+      .attr("stroke-width",function(d){return d.strong?2.4:(d.weak?0.8:1.2);})
+      .attr("stroke-opacity",function(d){return d.weak?0.45:0.85;});
+    linkSel=svg.selectAll("line.lk");
+
+    var nd=svg.selectAll("g.nd").data(nodes, function(d){return d.id;});
+    nd.exit().remove();
+    var ent=nd.enter().append("g").attr("class","nd").style("cursor","grab");
+    ent.filter(function(d){return d.type==="platform";}).each(function(){
+      var g=d3.select(this);
+      g.append("rect").attr("width",94).attr("height",34).attr("x",-47).attr("y",-17).attr("rx",8).attr("fill",HUB);
+      g.append("text").attr("class","pf-label").text("Platform").attr("text-anchor","middle").attr("dy",5);
+    });
+    ent.filter(function(d){return d.type!=="platform";}).append("circle")
+      .attr("r",function(d){return d.r;}).attr("fill",function(d){return fill(d);})
+      .attr("stroke",function(d){return stroke(d);}).attr("stroke-width",2);
+    nodeSel=svg.selectAll("g.nd").merge(ent);
+
+    nodeSel.call(d3.drag()
+      .on("start",function(e,d){ if(!e.active) sim.alphaTarget(0.3).restart(); if(d.type!=="platform"){d.fx=d.x; d.fy=d.y;} })
+      .on("drag",function(e,d){ if(d.type!=="platform"){d.fx=e.x; d.fy=e.y;} })
+      .on("end",function(e,d){ if(!e.active) sim.alphaTarget(0); if(d.type!=="platform"){d.fx=null; d.fy=null;} }));
+
+    metrics();
+  }
+
+  function start(){
+    sim=d3.forceSimulation(nodes)
+      .force("link", d3.forceLink(links).id(function(d){return d.id;})
+        .distance(function(d){return d.strong?180:(d.weak?26:42);})
+        .strength(function(d){return d.strong?0.45:0.85;}))
+      .force("charge", d3.forceManyBody().strength(function(d){return d.type==="platform"?-300:-70;}))
+      .force("collide", d3.forceCollide().radius(function(d){return d.r+6;}))
+      .force("x", d3.forceX(function(d){
+        if(d.type==="platform") return W/2;
+        var s=d.type.indexOf("supplier")===0?0.24:0.76; return W*s;
+      }).strength(0.13))
+      .force("y", d3.forceY(H/2).strength(0.035))
+      .on("tick", tick);
+  }
+  function tick(){
+    linkSel.attr("x1",function(d){return d.source.x;}).attr("y1",function(d){return d.source.y;})
+           .attr("x2",function(d){return d.target.x;}).attr("y2",function(d){return d.target.y;});
+    nodeSel.attr("transform",function(d){
+      d.x=Math.max(d.r+6,Math.min(W-d.r-6,d.x));
+      d.y=Math.max(d.r+6,Math.min(H-d.r-6,d.y));
+      return "translate("+d.x+","+d.y+")";
+    });
+  }
+  function refresh(){ render(); sim.nodes(nodes); sim.force("link").links(links); sim.alpha(0.7).restart(); }
+  function count(){ return nodes.filter(function(n){return n.type==="supplier"||n.type==="consumer";}).length; }
+
+  build(4,4); start(); render(); sim.alpha(1).restart();
+
+  document.getElementById("add-sup").onclick=function(){ if(count()>=22) return; addParticipant("supplier"); refresh(); };
+  document.getElementById("add-con").onclick=function(){ if(count()>=22) return; addParticipant("consumer"); refresh(); };
+  document.getElementById("reset").onclick=function(){ build(4,4); refresh(); };
+})();
+</script>
+</body>
+</html>

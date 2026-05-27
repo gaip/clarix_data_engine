@@ -1,7 +1,7 @@
 {
-  "name": "conactivedataengine",
+  "name": "clarixdataengine",
   "version": "1.0.0",
-  "description": "The Conactive Integration Engine serves as the central hub connecting disparate data sources through advanced orchestration and data management.",
+  "description": "The Clarix Integration Engine serves as the central hub connecting disparate data sources through advanced orchestration and data management.",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
