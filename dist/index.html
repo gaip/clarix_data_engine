@@ -1,17 +1,804 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clarix Data Engine - Intelligent Data Platform</title>
-    <!-- Modern Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="/assets/index-D02_k-Tq.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DV3Kb_oe.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ClarixDataEngine — Fabric MDM Accelerator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style id="cssBase">
+:root{--ink:#334155;--muted:#6b7280;--hint:#9ca3af;--paper:#ffffff;--paper-2:#f9fafb;--card:#ffffff;--line:#e5e7eb;--soft:#f3f4f6;--accent:#2563eb;--accent-2:#3b82f6;--accent-soft:#eff6ff;--accent-ink:#1e40af;--warm:#ea580c;--warm-soft:#fff7ed;--warm-ink:#9a3412;--ok:#059669;--ok-soft:#ecfdf5;--warn:#d97706;--warn-soft:#fffbeb;--grad:linear-gradient(135deg,#2563eb,#7c3aed);--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);--shadow-lift:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;font-size:15px}
+.topnav-wrap {position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(249,250,251,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;justify-content:center;padding:0 24px;}
+.topnav-inner {display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1080px;}
+.topnav {display:flex;gap:28px;overflow-x:auto;scrollbar-width:none;}
+.topnav::-webkit-scrollbar {display:none;}
+.topnav a {text-decoration:none;font-size:13px;font-weight:500;color:var(--muted);padding:18px 0;display:flex;align-items:center;gap:8px;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.topnav a.active {color:var(--accent);font-weight:600;border-bottom-color:var(--accent);}
+.topnav a:hover {color:var(--ink);}
+.topnav a .num {width:18px;height:18px;border-radius:50%;background:var(--line);color:var(--muted);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.topnav a.active .num {background:var(--accent);color:#fff;}
+.langbar{display:flex;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:99px;padding:3px;box-shadow:var(--shadow);flex-shrink:0;margin-left:24px;}
+.langbar button{font:inherit;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);background:none;border:none;padding:7px 14px;border-radius:99px;cursor:pointer;transition:all .2s}
+.langbar button.active{background:var(--accent);color:#fff}
+@media(max-width:900px){.topnav{gap:16px;}}
+@media(max-width:600px){.langbar{display:none;}}
+section{padding:80px 24px;max-width:1080px;margin:0 auto;scroll-margin-top:80px}
+.hero-section{min-height:100vh;display:flex;align-items:center;padding-top:0;padding-bottom:0}
+h1{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(40px,6vw,72px);line-height:1.05;letter-spacing:-.03em}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(28px,3.5vw,42px);letter-spacing:-.02em;line-height:1.15;margin-bottom:16px}
+h3{font-weight:700;font-size:18px;margin-bottom:6px}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;padding:6px 14px;background:var(--accent-soft);border-radius:99px}
+.subtitle{font-size:clamp(17px,1.8vw,20px);color:var(--muted);max-width:60ch;line-height:1.6;margin-top:16px}
+.divider{border:none;height:1px;background:var(--line);margin:0}
+.note{font-size:14px;color:var(--muted);line-height:1.7;max-width:65ch}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.pill.accent{background:var(--accent-soft);color:var(--accent-ink)}.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.warm{background:var(--warm-soft);color:var(--warm-ink)}
+</style>
+<style id="cssLayout">
+.hero-inner{max-width:720px}
+.hero-inner .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:48px}
+.hero-stat{padding:20px;background:var(--paper-2);border-radius:var(--radius);border:1px solid var(--line)}
+.hero-stat .val{font-family:"Playfair Display",serif;font-size:28px;font-weight:700;color:var(--ink);line-height:1.1}
+.hero-stat .lab{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500}
+.alt-bg{background:var(--paper-2)}
+.grid{display:grid;gap:20px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+.card .icon{font-size:28px;margin-bottom:12px}
+.card .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hint);font-weight:600;margin-bottom:6px}
+.card .v{font-family:"Playfair Display",serif;font-size:32px;font-weight:700;line-height:1.1}
+.card .v small{font-size:13px;color:var(--muted);font-family:"Inter",sans-serif;font-weight:400;display:block;margin-top:4px}
+.card .desc{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:14px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--paper-2)}
+tr:last-child td{border-bottom:none}tr:hover td{background:var(--accent-soft)}
+.quote-block{padding:32px;background:var(--paper-2);border-radius:var(--radius);border-left:4px solid var(--accent);margin:32px 0}
+.quote-block q{font-family:"Playfair Display",serif;font-size:22px;line-height:1.4;display:block;font-style:italic}
+.quote-block cite{font-size:14px;color:var(--muted);margin-top:12px;display:block;font-style:normal}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+@media(max-width:680px){.compare{grid-template-columns:1fr}}
+.compare-col{padding:24px;border-radius:var(--radius);border:1px solid var(--line)}
+.compare-col.bad{border-top:3px solid #dc2626;background:#fef2f2}
+.compare-col.good{border-top:3px solid var(--ok);background:var(--ok-soft)}
+.compare-col h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+.compare-col li{margin:8px 0;font-size:14px;line-height:1.5;list-style:none;display:flex;gap:8px;align-items:flex-start}
+.compare-col li::before{content:"•";color:var(--hint);font-weight:bold;flex-shrink:0}
+.compare-col.bad li::before{color:#dc2626}
+.compare-col.good li::before{color:var(--ok)}
+.callout{background:linear-gradient(135deg,var(--accent-soft),#dbeafe);border:1px solid #bfdbfe;border-radius:var(--radius);padding:24px 28px;margin:24px 0}
+.callout .lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:8px}
+.verdict-box{background:linear-gradient(135deg,#eff6ff,#f0fdf4);color:var(--ink);border:1px solid #bfdbfe;border-radius:16px;padding:40px;margin:32px 0;position:relative;overflow:hidden}
+.verdict-box::before{content:"";position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:radial-gradient(circle,var(--accent-2),transparent 70%);opacity:.2}
+.verdict-box h2{color:var(--ink);position:relative}
+.verdict-box p{color:#334155;line-height:1.7;position:relative;max-width:60ch}
+.verdict-box b{color:var(--accent-ink)}
+.arch{display:grid;gap:8px;margin:24px 0}
+.layer{padding:14px 20px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card)}
+.layer.hub{border:2px solid var(--accent);background:var(--accent-soft)}
+.layer .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:5px 12px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.chip.hub{background:var(--accent);color:#fff;font-weight:600}
+.chip.warm{background:var(--warm-soft);color:var(--warm-ink);font-weight:600}
+.flowarrow{text-align:center;color:var(--hint);font-size:13px;padding:4px 0}
+.radar-wrap{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin:24px 0}
+@media(max-width:780px){.radar-wrap{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-top:12px}
+.legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
+.pipeline{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:24px 0;box-shadow:var(--shadow)}
+svg.chart{width:100%;height:auto;display:block}
+.timeline{display:grid;gap:12px;margin:24px 0}
+.tstep{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:center;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);transition:transform .2s}
+.tstep:hover{transform:translateX(3px)}
+.tstep .num{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;color:var(--accent);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);border-radius:50%}
+.tstep .b{font-size:14px;line-height:1.5}
+.gap-item{padding:16px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);display:grid;grid-template-columns:40px 1fr 80px;gap:14px;align-items:center;transition:transform .2s}
+.gap-item:hover{transform:translateX(3px)}
+.gap-item .no{font-family:"Playfair Display",serif;color:var(--accent);font-size:18px;font-weight:700;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);border-radius:50%}
+.gap-item .t{font-weight:600;font-size:14px}
+.gap-item .d{font-size:13px;color:var(--muted);margin-top:2px}
+.gap-item .eff{font-size:11px;color:var(--accent-ink);background:var(--accent-soft);padding:5px 10px;border-radius:99px;text-align:center;font-weight:700}
+.moat{display:flex;gap:14px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);transition:transform .2s}
+.moat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+.moat .moat-num{width:36px;height:36px;border-radius:50%;background:var(--warm-soft);color:var(--warm-ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+footer{padding:40px 24px;max-width:1080px;margin:0 auto;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.fade-in{opacity:0;animation:fadeUp .6s ease forwards}
+</style>
+</head>
+<body>
+<div class="topnav-wrap">
+  <div class="topnav-inner">
+    <nav class="topnav" id="topnav"></nav>
+    <div class="langbar"><button data-lang="de" class="active">DE</button><button data-lang="en">EN</button></div>
+  </div>
+</div>
+<main id="app"></main>
+<script id="bootstrap">
+// =========================================================
+// ClarixDataEngine — Bilingual Pitch Deck (DE default / EN)
+// =========================================================
+const T = {
+  de: {
+    badge2:"DACH Mittelstand",
+    h1:`Die fehlende MDM-Schicht für<br><span class="grad">Microsoft Fabric.</span>`,
+    lede:"Mittelständische Gruppen in der DACH-Region betreiben 4–8 verschiedene ERP-Systeme und sehen weder Kunden, Produkte noch globalen Umsatz konsolidiert. Fabric liefert das Fundament — wir liefern den Golden Record obendrauf. Produktisiert, deutschsprachig, FADP- und DSGVO-konform, ausgerollt in Monaten statt Jahren.",
+    m:[["Käufer","CFO / CIO · CHF 100M–1B · 3–10 Tochtergesellschaften"],["Referenzen","Katadyn · EKZ"],["Stand","2 Referenzkunden live · v1.0 in 6–9 Monaten"]],
+    tabs:["Überblick","Problem","Produkt","MDM Studio","Markt","Beweis","Wirtschaftlichkeit","Roadmap","Risiken & Urteil"],
+    ov_stat:[["Zielmarkt","3 000","DACH-Gruppen"],["Implementierung","CHF 80–200k","Festpreis"],["Subscription","CHF 30–80k","pro Jahr"],["Ziel-ARR · 24 Mt.","CHF 1.5–2.5M","15–20 Logos"]],
+    ov_gap_t:"Die Lücke", ov_gap_b:"Zwischen <b>Fabric pur</b> (kein MDM, kein Matching, kein Survivorship) und <b>Informatica / Reltio</b> (ab CHF 250k/Jahr, Enterprise-Team) gibt es in DACH heute kein glaubwürdiges Mittelstandsprodukt. Diese Lücke ist gross, stabil und wächst mit der Fabric-Adoption 2026–27.",
+    ov_w_t:"Unser Hebel", ov_w_b:"Ein <b>verpackter Accelerator auf Fabric</b> mit DACH-ERP-Konnektoren (Dynamics BC, Navision, Abacus, Gestimum, SAP B1), deutschsprachigen Stammdaten-Regeln, FADP-/DSGVO-Defaults und kundenfähigem Regel-UI. Läuft im Tenant des Kunden — keine geteilten Daten.",
+    ov_th_l:"Strategische These", ov_th_b:"Fabric ist Microsofts Datenpriorität Nr. 1 für 2026. Microsoft braucht vertikale ISV-Accelerators, um Fabric im Mittelstand zu verankern. Das Fenster für einen DACH-spezifischen MDM-Accelerator ist <b>für ~18–24 Monate offen</b> — danach besetzen es globale ISVs und Big-4-Accelerators.",
+    pr_eye:"Abschnitt 2", pr_h:"Was der CFO wirklich spürt.",
+    pr_intro:"Jede Mittelstandsgruppe, mit der wir gesprochen haben, beschreibt dieselben fünf Symptome. Excel ist das Konsolidierungs-Tool. Der Monatsabschluss frisst 2–3 Wochen. Der CEO fliegt blind durch den Monat.",
+    pr_th:["Schmerz","Heute (IST)","Kosten / Risiko"],
+    pr_rows:[
+      ["Kein globaler Kundenblick","Jede Tochter pflegt eigene Liste","Cross-Selling unmöglich · Doppelfakturierung · DSGVO-Risiko"],
+      ["Kein Produkt-/SKU-Stamm","Gleiches Produkt mit 3–5 IDs","Bestand unsichtbar · Bedarfsplanung kaputt"],
+      ["Monatsabschluss 2–3 Wochen","Excel von 2–5 Controllern","CHF 200–500k/J. FTE · veraltete Entscheidungen"],
+      ["Kein Echtzeit-Umsatz global","Aggregation erst nach Monatsende","CEO fliegt blind durch den Monat"],
+      ["Compliance-Fragilität","FADP / DSGVO pro System","Audit-Findings · Personendaten-Risiko"]],
+    pr_is_h:"Vom IST zum SOLL", pr_ist_h:"Heute", pr_soll_h:"Mit ClarixDataEngine",
+    pr_ist:["4–8 isolierte ERP-Systeme","Excel-basierte Konsolidierung","3 Wochen Monatsabschluss","Kein Kunden- oder Produkt-Golden-Record","Compliance pro System, kein Audit-Trail"],
+    pr_soll:["Ein Golden Record je Kunde, Produkt, Lieferant","Monatsabschluss 3 Wochen → <b>3 Tage</b>","Echtzeit-KPIs global in Power BI","Audit-fähige Lineage via Purview","CHF 300–600k/J. Reporting-Aufwand gespart"],
+    pr_q:"„Wir haben Power BI. Das Problem sind die Daten dahinter.\u201C", pr_qw:"— Jeder Mittelstands-CFO, dem wir je begegnet sind.",
+    pd_eye:"Abschnitt 3", pd_h:"Vier Komponenten — auf Fabric.",
+    pd_intro:"ClarixDataEngine ist keine neue Plattform — Fabric ist die Plattform. Wir liefern die vier Bausteine, die Fabric nicht hat.",
+    pd_comp:[
+      ["Konnektor-Bibliothek","Produktive Ingestion für Dynamics BC, Navision (2015/16/18), Abacus, Gestimum, SAP B1, Dynamics Sales — plus generisches OData / REST / CSV. Inkrementeller Sync, Schema-Drift, Retry, Lineage."],
+      ["MDM-Engine","Bronze / Silver / Gold Transformation. Deterministisches + probabilistisches Matching mit Confidence-Score. Survivorship-Regeln. Golden-Record-Publikation zurück nach Fabric."],
+      ["DACH-Regel-Bibliothek","Deutschsprachige Namens-Normalisierung, CH/EU-Adress-Parsing, MwSt./UID-Validierung, FADP-/DSGVO-Einwilligungs-Flags. Das <b>eigentlich verteidigbare IP</b> — globale Anbieter bauen das nicht."],
+      ["Regel-Tuning-UI","Der Data Steward des Kunden tunt Matching-Schwellen und Survivorship ohne Code. Verhindert, dass jedes Deployment in bespoke Consulting kippt."]],
+    pd_pipe_h:"Live: Wie der Golden Record entsteht",
+    pd_pipe_cap:"Drei Quellsysteme · derselbe Kunde · drei Schreibweisen → ein konsolidierter Golden Record",
+    pd_arch_h:"Architektur — läuft im Fabric-Tenant des Kunden",
+    pd_arch_l:["Quellsysteme","↓  Clarix Konnektoren · inkrementeller Sync · Schema-Drift · Retry","Bronze · Roh-Landung","Silver · bereinigt &nbsp;←&nbsp; Clarix MDM","Gold · Golden Records &nbsp;←&nbsp; Clarix Rules","Auslieferung","Power BI · Executive Dashboards","Purview · Lineage & Audit","Cosmos / Search · optional"],
+    pd_foot:"<b>Single-Tenant by Design.</b> Clarix aggregiert nie über Kunden hinweg. Kein geteilter Lake, keine geteilten Modelle. Genau das macht das Angebot für Compliance-sensitive Schweizer und deutsche Käufer akzeptabel.",
+    st_eye:"MDM Studio", st_h:"Was unser MDM Studio NEU bringt.",
+    st_intro:"Die bestehende Architektur ist für <b>Reporting</b> gebaut. Unser MDM Studio ist für <b>Data Quality Governance</b> gebaut. Das eine zeigt Daten — das andere <b>verbessert</b> Daten und macht den Verbesserungsprozess selbst zum Produkt.",
+    st_gap_h:"Was die bestehende Architektur NICHT kann",
+    st_gaps:[
+      ["Kein visuelles Matching-Tuning","System Driven Import = starr konfigurierte ETL-Pipelines. Wenn zwei Datensätze nicht gematcht werden → IT-Ticket nötig."],
+      ["Keine Transparenz bei Konflikten","Power BI zeigt nur das Ergebnis. Bei widersprüchlichen Daten aus SAP vs. COGNOS vs. Salesforce → Black Box, wer gewinnt."],
+      ["Keine Self-Service Data Quality","User Driven Import = Excel hochladen, AD kontrolliert Zugriff. Keine Kontrolle über Deduplication, Matching oder Survivorship."],
+      ["Batch-orientiert, kein Echtzeit","Nächtliche Pipelines → Änderungen erst am nächsten Tag sichtbar. Kein What-If-Szenario möglich."]],
+    st_new_h:"Fünf neue Fähigkeiten",
+    st_new:[
+      ["Interactive Probabilistic Matching","In der bestehenden Architektur ist Matching unsichtbar und starr. Unser Studio macht es <b>transparent und konfigurierbar</b>.","🎯"],
+      ["Visual Survivorship Engine","Power BI zeigt nur das Endergebnis. Unser Studio zeigt <b>WIE</b> der Golden Record entsteht und lässt ihn anpassen.","🔀"],
+      ["No-Code Rule Editor","Demokratisiert Data Quality. Finance braucht nicht mehr die IT für jeden Matching-Konflikt.","🎛️"],
+      ["Real-Time Golden Record Preview","Trust through Transparency. CFOs sehen, <b>WARUM</b> der Golden Record so aussieht — in Echtzeit.","⚡"],
+      ["Explainable AI für Matching","Confidence-Scores + Feature-Gewichtung visuell erklärt. Kein Black-Box-Ergebnis.","🧠"]],
+    st_cmp_h:"Feature-Vergleich: Bestehend vs. MDM Studio",
+    st_cmp_th:["Feature","Produktionsarchitektur","MDM Studio (NEU)"],
+    st_cmp:[
+      ["Datenquellen","Real (SAP, COGNOS, etc.)","Mock (Demo) → Fabric-Anbindung"],
+      ["ETL / Data Lake","Synapse + ADLS","Client-side → Fabric Notebooks"],
+      ["Power BI","Dashboards (Ergebnis)","Simuliert + OData-Export"],
+      ["Matching-Logik","Unsichtbar / starr","Interaktiv + Erklärbar"],
+      ["Survivorship","Fest codiert","Visual konfigurierbar"],
+      ["Self-Service","Excel-Upload nur","Rule-Editor für Stewards"],
+      ["Echtzeit-Feedback","Batch (nächtlich)","Instant (&lt;100ms)"],
+      ["Transparenz","Nur Endergebnis","Source → Golden sichtbar"]],
+    st_layers_h:"Vier neue Layer",
+    st_layers:[
+      ["Transparency Layer","Zeigt, WIE Golden Records entstehen — nicht nur das Ergebnis"],
+      ["Self-Service Layer","Data Stewards steuern Matching und Survivorship selbst"],
+      ["Trust Layer","Explainable AI → CFOs verstehen und vertrauen den Daten"],
+      ["Speed Layer","Echtzeit-Feedback statt Batch-Prozesse für Rule-Tuning"]],
+    st_pitch:`Ihre Datenqualit\u00E4t ist nur so gut wie Ihre schlechteste Quelle. Wir geben Ihnen die Kontrolle zur\u00FCck \u2014 ohne IT-Abh\u00E4ngigkeit.`,
+    st_demo_h:"3-Minuten-Demo-Story",
+    st_demo:[
+      ["30s","Problem sichtbar","\"Alpine Sports\" hat 4 Duplikate. Revenue: SAP sagt CHF 2.3M, COGNOS sagt CHF 1.8M. Welche Zahl stimmt?"],
+      ["60s","Matching tunen","Slider: Confidence 65% → 85%. Sofort: 4 Records → 1 Golden Record. AI erklärt: 92% Name-Match, 100% PLZ."],
+      ["60s","Survivorship","Dropdown: Revenue → Trust SAP. Name → Trust BC. Golden Record aktualisiert sich live."],
+      ["30s","Ergebnis","42'891 Datensätze → 38'200 Golden Records. CHF 4.7M Revenue-Differenz gefunden und korrigiert."]],
+    st_stake_h:"Verkaufsargumente nach Stakeholder",
+    st_stake:[
+      ["CFO","3 Wochen → 3 Tage Konsolidierung|CHF 450K/J. Einsparung (3 FTE)|100% Audit-Ready mit Lineage|M&A Due Diligence in Minuten"],
+      ["Data Steward","Self-Service, keine IT-Tickets|Visual = kein SQL/Python|Sofort: Was passiert bei Rule-Änderung?|Vertrauen: WARUM sieht Golden Record so aus?"],
+      ["IT","Weniger Support-Tickets|Rules im UI statt Custom ETL|Azure-Native (Synapse/Data Lake)|Skalierbar: 5 → 50 ERPs ohne Rewrite"]],
+    st_roi_h:"ROI-Rechnung",
+    st_roi_th:["Kostenposition","Vorher","Nachher","Einsparung"],
+    st_roi:[
+      ["FTE Data Stewards","3 FTE (CHF 450K)","0.5 FTE","CHF 375K/J."],
+      ["Finance-Konsolidierung","3 Wochen","3 Tage","CHF 80K/J."],
+      ["Fehlerkosten (M&A, Reporting)","~CHF 200K","~CHF 20K","CHF 180K/J."],
+      ["IT-Support-Tickets","400h/J.","50h/J.","CHF 70K/J."],
+      ["<b>TOTAL</b>","","","<b>CHF 705K/J.</b>"]],
+    st_roi_foot:"Plattformkosten: CHF 120K/J. Lizenz + CHF 80K Implementation (einmalig). <b>Payback: 9 Monate.</b>",
+    st_usp_h:"Das Alleinstellungsmerkmal",
+    st_usp_old:["Black Box: IT konfiguriert, Business vertraut blind","Batch: Änderungen erst morgen sichtbar","Code: SQL/Python für jede Rule"],
+    st_usp_new:["Glass Box: Business sieht und steuert die Rules","Real-Time: \u00C4nderung \u2192 Ergebnis in &lt;100ms","No-Code: Slider + Dropdowns statt SQL"],
+    st_close:`Wenn ich Ihnen zeige, dass 15% Ihrer Kundenvertr\u00E4ge Duplikate mit falschen Revenue-Werten sind \u2014 und Sie das in 10 Minuten selbst finden und korrigieren k\u00F6nnten \u2014 w\u00E4re das interessant?`,
+    st_cta:["Demo buchen","2-Wochen-POC mit Ihren echten Daten","ROI-Garantie: Wenn keine CHF 200K+ Fehler gefunden → kostenlos"],
+    mk_eye:"Abschnitt 4", mk_h:"Warum jetzt — und gegen wen.",
+    mk_tim:[["Fabric-Adoption","2026–27","Mittelstandswelle","Fenster für vertikale Accelerators."],["Synapse-Migration","Erzwungen","Kaufmoment","Jede Migration ist eine Öffnung für MDM."],["CSRD / ESG","2025+","EU-Pflicht","Erzwingt Stammdaten-Konsolidierung."],["BC in DACH","Dominant","SMB / mid","Stabiles Schema · leichter zu produktisieren."]],
+    mk_cl_h:"Wettbewerbslandschaft", mk_cl_th:["Wettbewerber","Stärke","Schwäche im Segment","Unser Winkel"],
+    mk_cl:[
+      ["<b>Fabric (pur)</b>","Nativ, günstig, PBI","Kein MDM / Matching / Survivorship","Wir sind die fehlende Schicht"],
+      ["<b>Informatica · Reltio · Stibo</b>","Enterprise-MDM","CHF 250k+/J. · US-zentriert","1/5 der Kosten · 3 statt 12 Mt."],
+      ["<b>Big-4</b>","Vertrauen, Skala","CHF 500k+ custom · langsam · kein IP","Produktisiert · Festpreis"],
+      ["<b>Lokale Beratungen</b>","Beziehung, Sprache","Einzelprojekte · keine Fabric-Tiefe","Beziehung + wiederverwendbares Produkt"],
+      ["<b>Profisee · Semarchy</b>","Mittelstands-MDM","Keine DACH-Konnektoren · nicht Fabric-nativ","DACH-nativ + Fabric-nativ"]],
+    mk_rd_h:"Fähigkeitsvergleich",
+    mk_rd_b:"Bewertung 1–5 entlang der sechs Dimensionen, die Mittelstandskäufer wirklich gewichten. <b>ClarixDataEngine</b> gewinnt auf <b>Fit, Time-to-Value, Compliance</b> — und akzeptiert, dass Informatica auf reiner Skala vorne liegt.",
+    mk_rd_axes:["Kosten","Time-to-Value","DACH-Fit","Compliance","Skala","Fabric-nativ"],
+    mk_rd_leg:["Clarix on Fabric","Informatica","Fabric pur","Big-4 custom"],
+    mk_mo_h:"Vier verteidigbare Burggräben",
+    mk_mo:[
+      ["Moat 1","DACH-ERP-Konnektoren","BC, Navision, Abacus, Gestimum, SAP B1. Globale Anbieter bauen das nicht."],
+      ["Moat 2","Deutschsprachige Stammdaten","Namen, Adressen, Rechtsformen (GmbH, AG, e.K., Genossenschaft). Spezifisch DE / CH / AT."],
+      ["Moat 3","FADP + DSGVO Defaults","Out-of-the-box Compliance, audit-fähig, kein Consulting nötig."],
+      ["Moat 4","Fabric-nativ, Single-Tenant","Im Tenant des Kunden. Kein Daten-Egress — akzeptabel für CH-Compliance."]],
+    pf_eye:"Abschnitt 5", pf_h:"Zwei Referenzen — bereits im Prototyp.",
+    pf_kt_p:"Referenz · Industrie", pf_kt_b:"7 Tochtergesellschaften in CH / US / Asien / EU. 6 ERPs (Dynamics BC, Navision 2015 & 2016, Abacus, Gestimum). Outdoor & Wasserfiltration. Beweist das Multi-ERP-Konsolidierungs-Muster.",
+    pf_ek_p:"Referenz · Versorger", pf_ek_b:"Regulierter Schweizer Versorger. SAP IS-U + GIS + Billing harmonisiert. Beweist das Muster für regulierte Industrien · öffnet Stadtwerke-Vertikale (~200 Käufer in DACH).",
+    pf_kpi_h:"Konkrete Zahlen aus dem Katadyn-Business-Case",
+    pf_kpi:[["FTE-Einsparung","CHF 400k","/ Jahr","5 FTE manuelles Reporting → automatisiert"],["Monatsabschluss","3d","war 3 Wochen","80% schneller · automatisierte Konsolidierung"],["ERP-Lizenz-Harmonisierung","CHF 150k","/ Jahr","Doppellizenzen eliminiert"],["Cross-Selling","+5–10%","Umsatz","Sobald Golden Record steht"],["Bedarfsprognose","−20%","Überbestand","Via Azure ML auf Gold-Layer"],["Payback","< 8 Mt.","vs. Setup","Konservative ROI-Hülle"]],
+    pf_foot:"Zahlen aus der Katadyn-IST-Analyse (Phase AP1). Werden mit Genehmigung im finalen Case Study re-validiert und zitiert.",
+    ec_eye:"Abschnitt 6", ec_h:"Wie es Geld verdient.",
+    ec_pr:[["Implementierung","80–200k","CHF · einmalig","4–6 Monate · 3–8 ERPs · ~35% Marge"],["Accelerator-Subscription","30–80k","CHF / Jahr","Konnektoren · Engine · Regeln · ~75% Marge"],["Optional: Managed Run","60–120k","CHF / Jahr","Wir betreiben den Fabric-Workspace"]],
+    ec_tr_h:"24-Monats-Trajektorie",
+    ec_tr_l:["Kumulierte Logos","ARR (CHF M)","Subscription-Anteil"],
+    ec_ue_h:"Unit Economics · Monat 24",
+    ec_ue:["Mix: <b>60% Projekt · 40% Subscription</b>","Blended Bruttomarge: <b>~50%</b>","Subscription-Marge: <b>~75%</b>","LTV pro Kunde (3J.): <b>CHF 230–400k</b>","Sales-Zyklus: <b>3–6 Monate</b> (CFO-getrieben)"],
+    ec_gtm_h:"Go-to-Market in drei Phasen",
+    ec_gtm:["<b>0–6 Mt.:</b> Produktisierung aus Katadyn + EKZ · 1–2 Direktdeals · Ziel: 4 Logos.","<b>6–12 Mt.:</b> Microsoft ISV / Solutions Partner · Azure Marketplace · Co-Sell · Ziel: 6–8 Logos.","<b>12–24 Mt.:</b> Vertikal-Tracks (Versorger / Industrie) · Ziel: 15–20 Logos · CHF 1.5–2.5M ARR."],
+    rm_eye:"Abschnitt 7", rm_h:"Vom Demo zur v1.0 — was fehlt.",
+    rm_intro:"Heute: überzeugendes Demo plus zwei Referenzen. Noch kein verkaufsfähiges Produkt. Sechs Engineering-Lücken zur v1.0 — gesamt ~6–9 Monate fokussierter Arbeit.",
+    rm_gap:[["Echtes Fabric-Deployment","TypeScript-Simulation in Fabric Notebooks + Lakehouse migrieren. Ohne das funktioniert die Microsoft-Co-Sell-Story nicht.","2–3 Mt."],["5+ Produktiv-Konnektoren","BC, Navision, Abacus, Gestimum, generisches OData. Inkrementell, Schema-Drift, Retry, Lineage.","3–4 Mt."],["Probabilistisches Matching","Heute nur deterministisch. Echte Stammdaten sind dreckig; deterministisch allein kommt nicht über 85% Präzision.","1–2 Mt."],["Survivorship-Regel-Engine","Welches Quellsystem gewinnt für welches Feld. Pflicht für jedes echte MDM.","1 Mt."],["Lineage / Audit (Purview)","Regulatoren und Wirtschaftsprüfer verlangen es. Sales-Blocker ohne.","1 Mt."],["Kunden-Regel-Editor","Ohne dieses UI verbiegt jeder Kunde uns in bespoke Tuning · Marge kollabiert. Produktisierungs-Gate.","2 Mt."]],
+    rm_t_h:"Nächste 60 Tage",
+    rm_t:[["01","<b>ICP auf einer Seite festnageln.</b> Käufer, Problem, Outcome — aus Abschnitt 2. Als Qualifikationsfilter für jeden Inbound."],["02","<b>Referenz-Rechte verhandeln.</b> Katadyn und EKZ: Logo + ROI-Zitat + Case Study. Gegen kleinen Preisnachlass tauschen."],["03","<b>v1.0-Konnektoren auswählen.</b> Empfehlung: BC + Navision + generisches OData/CSV — deckt ~80% des DACH-Mittelstands."],["04","<b>Echten Fabric-Workspace hochziehen.</b> <code>src/data/mdmEngine.ts</code> in Fabric Notebooks + Lakehouse migrieren."],["05","<b>Einseiter-CFO-Pitch schreiben.</b> Drop-in für Outbound und Microsoft-Co-Sell-Intros."]],
+    rk_eye:"Abschnitt 8", rk_h:"Risiken — und was wir tun.",
+    rk_th:["Risiko","Wahrscheinlichkeit","Mitigation"],
+    rk:[["Microsoft liefert natives Fabric-MDM","Mittel","DACH-Konnektoren + Regeln bleiben wertvoll. Näher am Kunden als Microsoft je sein kann."],["Bad-fit-Deal frisst 6 Monate","Hoch ohne Disziplin","Schriftlicher ICP-Filter. Partner sagen Nein zu Nicht-Fit-Deals."],["Bleibt im Demo-Status hängen","Hoch ohne Disziplin","Dedizierte Produkt-Engineer NICHT auf billable Projekten. Versionierte Releases."],["Referenzen stimmen Zitat nicht zu","Mittel","Logo- + Zitat-Rechte vorab in SoW verhandeln."],["Senior Fabric + MDM Talent in DACH","Hoch","Hybrid: CH-Architekt + nearshore Engineering. Partner mit Fabric-Boutique."]],
+    rk_v_p:"Urteil", rk_v_h:"Starkes Potenzial. Bedingt durch Disziplin.",
+    rk_v_b1:"Die Kombination aus Fabric-Push 2026–27, Mittelstands-Lücke zwischen Fabric pur und Informatica, zwei Referenzen in benachbarten Vertikalen und Deutsch- + Compliance-Burggräben ist selten. Das am besten positionierte Daten-Play, das einer DACH-Boutique heute offensteht.",
+    rk_v_b2:"Kein vielleicht. Ein <b>klares Ja</b> — bedingt durch drei Dinge: (1) eng auf den DACH-Mittelstands-Multi-ERP-Käufer bleiben, (2) sich zur Produktisierung verpflichten (sechs Lücken in Abschnitt 7), (3) Katadyn + EKZ in benannte Referenzen mit zitierbarem ROI umwandeln.",
+    ftr:"Single-file Deck · D3 v7 · neben Katadyn- & EKZ-Prototypen gehostet"
+  }
+};
+// EN translations override DE keys
+T.en = Object.assign({}, T.de, {
+  badge2:"DACH Mid-Market",
+  h1:`The missing MDM layer for<br><span class="grad">Microsoft Fabric.</span>`,
+  lede:"Mid-market European groups run on 4–8 different ERPs and cannot produce a single global view of customers, products, or revenue. Fabric gives them the foundation — we deliver the Golden Record on top. Productised, German-language-native, GDPR / FADP-ready, deployed in months not years.",
+  m:[["Buyer","CFO / CIO · CHF 100M–1B · 3–10 subsidiaries"],["References","Katadyn · EKZ"],["Stage","2 references live · v1.0 in 6–9 months"]],
+  tabs:["Overview","Problem","Product","MDM Studio","Market","Proof","Economics","Roadmap","Risks & Verdict"],
+  ov_stat:[["Target Market","3 000","DACH groups"],["Implementation","CHF 80–200k","fixed price"],["Subscription","CHF 30–80k","per year"],["Target ARR · 24 mo","CHF 1.5–2.5M","15–20 logos"]],
+  ov_gap_t:"The Gap", ov_gap_b:"Between <b>Fabric alone</b> (no MDM, no matching, no survivorship) and <b>Informatica / Reltio</b> (CHF 250k+/yr, enterprise teams) there is no credible mid-market product in DACH today. That gap is wide, persistent, and growing as Fabric adoption accelerates through 2026–27.",
+  ov_w_t:"Our Wedge", ov_w_b:"A <b>packaged accelerator on Fabric</b> with DACH ERP connectors (Dynamics BC, Navision, Abacus, Gestimum, SAP B1), German-language master-data rules, Swiss FADP + EU GDPR defaults, and a customer-tunable rule UI. Runs inside the customer's tenant — no shared data.",
+  ov_th_l:"Strategic Thesis", ov_th_b:"Fabric is Microsoft's #1 data priority for 2026. They actively need vertical ISV accelerators to land Fabric in mid-market. The window for a DACH-specific MDM accelerator is open <b>for ~18–24 months</b> before global ISVs and Big-4 accelerators close it.",
+  pr_eye:"Section 2", pr_h:"What the CFO actually feels.",
+  pr_intro:"Every mid-market group we have spoken to describes the same five symptoms. Excel is the consolidation engine. The monthly close eats 2–3 weeks. The CEO flies blind during the month.",
+  pr_th:["Pain","Today (IST)","Cost / Risk"],
+  pr_rows:[
+    ["No global customer view","Each subsidiary keeps its own list","Cross-selling impossible · duplicate invoicing · GDPR risk"],
+    ["No product / SKU master","Same product has 3–5 IDs","Inventory invisible · demand planning broken"],
+    ["Monthly close 2–3 weeks","Excel by 2–5 controllers","CHF 200–500k/yr FTE · stale decisions"],
+    ["No real-time global revenue","Aggregation only post month-end","CEO flies blind during the month"],
+    ["Compliance fragility","FADP / GDPR enforced per system","Audit findings · personal-data risk"]],
+  pr_is_h:"From IST to SOLL", pr_ist_h:"Today", pr_soll_h:"With ClarixDataEngine",
+  pr_ist:["4–8 disconnected ERPs","Excel-based consolidation","3-week monthly close","No customer or product Golden Record","Per-system compliance, no audit trail"],
+  pr_soll:["One Golden Record per customer, product, supplier","Monthly close 3 weeks → <b>3 days</b>","Real-time global KPIs in Power BI","Audit-ready lineage via Purview","CHF 300–600k/yr saved on manual reporting"],
+  pr_q:"\u201CWe have Power BI. The problem is the data underneath it.\u201D", pr_qw:"— Every mid-market CFO we have ever met.",
+  pd_eye:"Section 3", pd_h:"Four components on top of Fabric.",
+  pd_intro:"ClarixDataEngine is not a new platform — Fabric is the platform. We add the four pieces Fabric does not provide.",
+  pd_comp:[
+    ["Connectors Library","Production ingestion for Dynamics BC, Navision (2015/16/18), Abacus, Gestimum, SAP B1, Dynamics Sales, plus generic OData / REST / CSV. Incremental sync, schema drift, retry, lineage."],
+    ["MDM Engine","Bronze / Silver / Gold transformation. Deterministic + probabilistic matching with confidence scoring. Survivorship rules. Golden Record publication back to Fabric."],
+    ["DACH Rule Library","German-language name normalisation, Swiss/EU address parsing, VAT / UID validation, FADP + GDPR consent flags. The <b>real defensible IP</b> — global vendors will not build this."],
+    ["Rule Tuning UI","Customer's data steward tunes matching thresholds and survivorship without code. Stops every deployment becoming bespoke consulting."]],
+  pd_pipe_h:"Live: How the Golden Record is built",
+  pd_pipe_cap:"Three source systems · same customer · three spellings → one consolidated Golden Record",
+  pd_arch_h:"Architecture — runs inside the customer's Fabric tenant",
+  pd_arch_l:["Sources","↓  Clarix Connectors · incremental sync · schema drift · retry","Bronze · raw landing","Silver · cleansed &nbsp;←&nbsp; Clarix MDM","Gold · Golden Records &nbsp;←&nbsp; Clarix Rules","Serving","Power BI · executive dashboards","Purview · lineage & audit","Cosmos / Search · optional"],
+  pd_foot:"<b>Single-tenant by design.</b> Clarix never aggregates across customers. No shared lake, no shared models. This is what makes the offering acceptable to compliance-sensitive Swiss and German buyers.",
+  st_eye:"MDM Studio", st_h:"What our MDM Studio brings NEW.",
+  st_intro:"The existing architecture is built for <b>Reporting</b>. Our MDM Studio is built for <b>Data Quality Governance</b>. One shows data — the other <b>improves</b> data and turns the improvement process itself into a product.",
+  st_gap_h:"What the existing architecture CANNOT do",
+  st_gaps:[
+    ["No visual matching tuning","System Driven Import = rigidly configured ETL pipelines. When two records don't match → IT ticket required."],
+    ["No transparency on conflicts","Power BI shows only the result. When SAP vs. COGNOS vs. Salesforce data conflicts → black box, who wins."],
+    ["No self-service data quality","User Driven Import = upload Excel, AD controls access. No control over deduplication, matching or survivorship."],
+    ["Batch-oriented, no real-time","Nightly pipelines → changes only visible next day. No what-if scenario possible."]],
+  st_new_h:"Five new capabilities",
+  st_new:[
+    ["Interactive Probabilistic Matching","In the existing architecture matching is invisible and rigid. Our Studio makes it <b>transparent and configurable</b>.","🎯"],
+    ["Visual Survivorship Engine","Power BI shows only the end result. Our Studio shows <b>HOW</b> the Golden Record is formed and lets you adjust it.","🔀"],
+    ["No-Code Rule Editor","Democratises Data Quality. Finance no longer needs IT for every matching conflict.","🎛️"],
+    ["Real-Time Golden Record Preview","Trust through Transparency. CFOs see <b>WHY</b> the Golden Record looks the way it does — in real-time.","⚡"],
+    ["Explainable AI for Matching","Confidence scores + feature weights visually explained. No black-box results.","🧠"]],
+  st_cmp_h:"Feature comparison: Existing vs. MDM Studio",
+  st_cmp_th:["Feature","Production Architecture","MDM Studio (NEW)"],
+  st_cmp:[
+    ["Data sources","Real (SAP, COGNOS, etc.)","Mock (demo) → Fabric integration"],
+    ["ETL / Data Lake","Synapse + ADLS","Client-side → Fabric Notebooks"],
+    ["Power BI","Dashboards (result only)","Simulated + OData export"],
+    ["Matching logic","Invisible / rigid","Interactive + Explainable"],
+    ["Survivorship","Hard-coded","Visually configurable"],
+    ["Self-service","Excel upload only","Rule editor for stewards"],
+    ["Real-time feedback","Batch (nightly)","Instant (<100ms)"],
+    ["Transparency","End result only","Source → Golden visible"]],
+  st_layers_h:"Four new layers",
+  st_layers:[
+    ["Transparency Layer","Shows HOW Golden Records are created — not just the result"],
+    ["Self-Service Layer","Data Stewards control matching and survivorship themselves"],
+    ["Trust Layer","Explainable AI → CFOs understand and trust the data"],
+    ["Speed Layer","Real-time feedback instead of batch processes for rule tuning"]],
+  st_pitch:`Your data quality is only as good as your worst source. We give you back control \u2014 without IT dependency.`,
+  st_demo_h:"3-Minute Demo Story",
+  st_demo:[
+    ["30s","Problem visible","\"Alpine Sports\" has 4 duplicates. Revenue: SAP says CHF 2.3M, COGNOS says CHF 1.8M. Which number is right?"],
+    ["60s","Tune matching","Slider: Confidence 65% \u2192 85%. Instantly: 4 records become 1 Golden Record. AI explains: 92% name match, 100% postal code."],
+    ["60s","Survivorship","Dropdown: Revenue \u2192 Trust SAP. Name \u2192 Trust BC. Golden Record updates live."],
+    ["30s","Result","42,891 records \u2192 38,200 Golden Records. CHF 4.7M revenue discrepancy found and corrected."]],
+  st_stake_h:"Sales arguments by stakeholder",
+  st_stake:[
+    ["CFO","3 weeks \u2192 3 days consolidation|CHF 450K/yr savings (3 FTE)|100% audit-ready with lineage|M&A due diligence in minutes"],
+    ["Data Steward","Self-service, no IT tickets|Visual = no SQL/Python|Instant: what happens if I change Rule X?|Trust: WHY does the Golden Record look like this?"],
+    ["IT","Fewer support tickets|Rules in UI not custom ETL|Azure-native (Synapse/Data Lake)|Scalable: 5 \u2192 50 ERPs without rewrite"]],
+  st_roi_h:"ROI Calculation",
+  st_roi_th:["Cost item","Before","After","Savings"],
+  st_roi:[
+    ["FTE Data Stewards","3 FTE (CHF 450K)","0.5 FTE","CHF 375K/yr"],
+    ["Finance consolidation","3 weeks","3 days","CHF 80K/yr"],
+    ["Error costs (M&A, reporting)","~CHF 200K","~CHF 20K","CHF 180K/yr"],
+    ["IT support tickets","400h/yr","50h/yr","CHF 70K/yr"],
+    ["<b>TOTAL</b>","","","<b>CHF 705K/yr</b>"]],
+  st_roi_foot:"Platform costs: CHF 120K/yr licence + CHF 80K implementation (one-off). <b>Payback: 9 months.</b>",
+  st_usp_h:"The differentiator",
+  st_usp_old:["Black Box: IT configures, business trusts blindly","Batch: changes visible tomorrow","Code: SQL/Python for every rule"],
+  st_usp_new:["Glass Box: business sees and controls rules","Real-Time: change \u2192 result in &lt;100ms","No-Code: sliders + dropdowns instead of SQL"],
+  st_close:`If I could show you that 15% of your customer contracts are duplicates with incorrect revenue values \u2014 and you could find and fix that yourself in 10 minutes \u2014 would that be interesting?`,
+  st_cta:["Book a demo","2-week POC with your real data","ROI guarantee: if no CHF 200K+ errors found, it is free"],
+  mk_eye:"Section 4", mk_h:"Why now, and against whom.",
+  mk_tim:[["Fabric Adoption","2026–27","mid-market wave","Window for vertical accelerators."],["Synapse Migration","Forced","buying moment","Every migration is an opening for MDM."],["CSRD / ESG","2025+","EU mandate","Forces master data consolidation."],["BC in DACH","Dominant","SMB / mid","Stable schema · easier to productise."]],
+  mk_cl_h:"Competitive landscape", mk_cl_th:["Competitor","Strength","Weakness in segment","Our angle"],
+  mk_cl:[
+    ["<b>Fabric (alone)</b>","Native, cheap, PBI","No MDM / matching / survivorship","We are the missing layer"],
+    ["<b>Informatica · Reltio · Stibo</b>","Enterprise MDM","CHF 250k+/yr · US-centric","1/5 the cost · 3 mo not 12"],
+    ["<b>Big-4</b>","Trust, scale","CHF 500k+ custom · slow · no IP","Productised · fixed price"],
+    ["<b>Local consultancies</b>","Relationship, language","One-off · no Fabric depth","Relationship + reusable product"],
+    ["<b>Profisee · Semarchy</b>","Mid-market MDM","No DACH connectors · not Fabric-native","DACH-native + Fabric-native"]],
+  mk_rd_h:"Capability comparison",
+  mk_rd_b:"Scored 1–5 across the six dimensions that mid-market buyers actually weigh. <b>ClarixDataEngine</b> wins on <b>Fit, Time-to-Value, Compliance</b> while accepting that Informatica beats us on raw scale.",
+  mk_rd_axes:["Cost","Time-to-Value","DACH Fit","Compliance","Scale","Fabric-native"],
+  mk_rd_leg:["Clarix on Fabric","Informatica","Fabric alone","Big-4 custom"],
+  mk_mo_h:"Four defensible moats",
+  mk_mo:[
+    ["Moat 1","DACH ERP connectors","BC, Navision, Abacus, Gestimum, SAP B1. Global vendors will not build this."],
+    ["Moat 2","German-language master data","Names, addresses, legal forms (GmbH, AG, e.K., Genossenschaft). Specific to DE / CH / AT."],
+    ["Moat 3","FADP + GDPR defaults","Out-of-the-box compliance, audit-ready, no consulting needed."],
+    ["Moat 4","Fabric-native, single-tenant","Runs inside the customer's tenant. No data egress — acceptable to Swiss compliance."]],
+  pf_eye:"Section 5", pf_h:"Two references already in the prototype.",
+  pf_kt_p:"Reference · Manufacturing", pf_kt_b:"7 subsidiaries across CH / US / Asia / EU. 6 ERPs (Dynamics BC, Navision 2015 & 2016, Abacus, Gestimum). Outdoor & water filtration. Proves the multi-ERP consolidation pattern.",
+  pf_ek_p:"Reference · Utility", pf_ek_b:"Regulated Swiss utility. SAP IS-U + GIS + billing harmonisation. Proves the operational data pattern for regulated industries · opens the Stadtwerke vertical (~200 buyers in DACH).",
+  pf_kpi_h:"Concrete numbers from the Katadyn business case",
+  pf_kpi:[["FTE savings","CHF 400k","/ year","5 FTE manual reporting → automated"],["Monthly close","3d","was 3 weeks","80% faster · automated consolidation"],["ERP licence harmonisation","CHF 150k","/ year","Duplicate licences eliminated"],["Cross-sell uplift","+5–10%","revenue","Once Golden Record is in place"],["Demand forecasting","−20%","overstock","Via Azure ML on Gold layer"],["Payback","< 8 mo","vs. setup","Conservative ROI envelope"]],
+  pf_foot:"Numbers sourced from the Katadyn IST analysis (AP1 phase). Will be re-validated and quoted with permission in the final case study.",
+  ec_eye:"Section 6", ec_h:"How it makes money.",
+  ec_pr:[["Implementation","80–200k","CHF · one-off","4–6 months · 3–8 ERPs · ~35% margin"],["Accelerator subscription","30–80k","CHF / year","Connectors · engine · rules · ~75% margin"],["Optional managed run","60–120k","CHF / year","We operate the Fabric workspace"]],
+  ec_tr_h:"24-month trajectory",
+  ec_tr_l:["Cumulative logos","ARR (CHF M)","Subscription share"],
+  ec_ue_h:"Unit economics at month 24",
+  ec_ue:["Mix: <b>60% project · 40% subscription</b>","Blended gross margin: <b>~50%</b>","Subscription gross margin: <b>~75%</b>","Per-customer LTV (3yr): <b>CHF 230–400k</b>","Sales cycle: <b>3–6 months</b> (CFO-led)"],
+  ec_gtm_h:"Go-to-market in three phases",
+  ec_gtm:["<b>0–6 mo:</b> Productise from Katadyn + EKZ · 1–2 direct deals · goal: 4 logos.","<b>6–12 mo:</b> Microsoft ISV / Solutions Partner · Azure Marketplace · co-sell · goal: 6–8 logos.","<b>12–24 mo:</b> Vertical tracks (utilities / manufacturing) · goal: 15–20 logos · CHF 1.5–2.5M ARR."],
+  rm_eye:"Section 7", rm_h:"From demo to v1.0 — what's missing.",
+  rm_intro:"Today: convincing demo + two references. Not yet a sellable product. Six engineering gaps to v1.0 — total ~6–9 months of focused work.",
+  rm_gap:[["Real Fabric deployment","Migrate the TypeScript Bronze/Silver/Gold simulation into Fabric Notebooks + Lakehouse. Without this the Microsoft co-sell story does not work.","2–3 mo"],["5+ production connectors","BC, Navision, Abacus, Gestimum, generic OData. Incremental, schema drift, retry, lineage.","3–4 mo"],["Probabilistic matching","Today deterministic only. Real master data is messy; deterministic alone will not reach >85% precision.","1–2 mo"],["Survivorship rules engine","Which source wins for which field. Required for any real MDM deployment.","1 mo"],["Lineage / audit (Purview)","Regulators and auditors require it. Sales blocker without it.","1 mo"],["Customer rule editor","Without it every customer pulls us into bespoke tuning · margin collapses. Productisation gate.","2 mo"]],
+  rm_t_h:"Next 60 days",
+  rm_t:[["01","<b>Lock the ICP in one page.</b> Buyer, problem, outcome — from Section 2. Qualification filter for every inbound."],["02","<b>Negotiate reference rights.</b> Katadyn and EKZ: logo + ROI quote + case study. Trade against a small pricing concession."],["03","<b>Pick the v1.0 connector set.</b> Recommended: BC + Navision + generic OData/CSV — covers ~80% of DACH mid-market."],["04","<b>Stand up a real Fabric workspace.</b> Migrate <code>src/data/mdmEngine.ts</code> into Fabric Notebooks + Lakehouse."],["05","<b>Write the one-page CFO pitch.</b> Drop-in for outbound and Microsoft co-sell intros."]],
+  rk_eye:"Section 8", rk_h:"Risks — and what we do about them.",
+  rk_th:["Risk","Probability","Mitigation"],
+  rk:[["Microsoft ships native Fabric MDM","Medium","DACH-specific connectors + rules stay valuable. Stay closer to the customer than Microsoft can."],["Bad-fit deal burns 6 months","High without discipline","Written ICP filter. Partners say no to non-fit deals."],["Never escapes demo status","High without discipline","Dedicated product engineer NOT on billable projects. Versioned releases."],["References don't agree to be quoted","Medium","Negotiate logo + quote rights into SoW upfront."],["Senior Fabric + MDM talent in DACH","High","Hybrid: Swiss architect + nearshore engineering. Partner with a Fabric boutique."]],
+  rk_v_p:"Verdict", rk_v_h:"Strong potential. Conditional on discipline.",
+  rk_v_b1:"The combination of Fabric's 2026–27 push, the mid-market gap above Fabric and below Informatica, two reference engagements in adjacent verticals, and German-language + compliance moats is rare. The best-positioned data play available to a boutique in DACH today.",
+  rk_v_b2:"Not a maybe. A <b>clear yes</b> — conditional on three things: (1) stay narrow on the DACH mid-market multi-ERP buyer, (2) commit to productisation (the six gaps in Section 7), (3) convert Katadyn + EKZ into named references with quotable ROI.",
+  ftr:"Single-file deck · D3 v7 · hosted alongside Katadyn & EKZ prototypes"
+});
+
+// ============ RENDER ============
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+let lang = 'de';
+const SECTIONS = 9;
+
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  const html = `
+  <!-- HERO -->
+  <section class="hero-section" id="s0">
+    <div class="hero-inner">
+      <div class="badges">
+        <span class="pill accent">Fabric MDM Accelerator</span>
+        <span class="pill warm">${t.badge2}</span>
+        <span class="pill">v0.1 · 2026</span>
+      </div>
+      <h1>${t.h1}</h1>
+      <p class="subtitle">${t.lede}</p>
+      <div class="hero-stats">
+        ${t.ov_stat.map(([k,v,vs])=>`<div class="hero-stat"><div class="val">${v}</div><div class="lab">${k} · ${vs}</div></div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="s1" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.pr_eye}</span>
+      <h2>${t.pr_h}</h2>
+      <p class="subtitle" style="margin-top:8px;margin-bottom:32px">${t.pr_intro}</p>
+      <table><thead><tr>${t.pr_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.pr_rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="compare" style="margin-top:32px">
+        <div class="compare-col bad"><h4>${t.pr_ist_h}</h4><ul>${t.pr_ist.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="compare-col good"><h4>${t.pr_soll_h}</h4><ul>${t.pr_soll.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+      <div class="quote-block"><q>${t.pr_q}</q><cite>${t.pr_qw}</cite></div>
+    </div>
+  </section>
+
+  <!-- PRODUCT -->
+  <section id="s2">
+    <span class="section-label">${t.pd_eye}</span>
+    <h2>${t.pd_h}</h2>
+    <p class="subtitle" style="margin-bottom:32px">${t.pd_intro}</p>
+    <div class="grid g2">${t.pd_comp.map(([h,b],i)=>{
+      const icons = ['🔌','⚙️','🇨🇭','🎛️'];
+      return `<div class="card"><div class="icon">${icons[i]}</div><h3>${h}</h3><p class="note">${b}</p></div>`;
+    }).join('')}</div>
+    <h3 style="margin-top:40px">${t.pd_pipe_h}</h3>
+    <div class="pipeline"><div id="pipeline-svg"></div><p class="note" style="text-align:center;margin-top:10px">${t.pd_pipe_cap}</p></div>
+    <h3 style="margin-top:40px">${t.pd_arch_h}</h3>
+    <div class="arch">
+      <div class="layer"><div class="label">${t.pd_arch_l[0]}</div><div class="chips"><span class="chip">Dynamics BC</span><span class="chip">Navision</span><span class="chip">Abacus</span><span class="chip">Gestimum</span><span class="chip">SAP B1</span><span class="chip">OData / REST</span></div></div>
+      <div class="flowarrow">${t.pd_arch_l[1]}</div>
+      <div class="layer hub"><div class="label">Microsoft Fabric (OneLake)</div><div class="chips"><span class="chip">${t.pd_arch_l[2]}</span><span class="chip hub">${t.pd_arch_l[3]}</span><span class="chip hub">${t.pd_arch_l[4]}</span></div></div>
+      <div class="flowarrow">↓</div>
+      <div class="layer"><div class="label">${t.pd_arch_l[5]}</div><div class="chips"><span class="chip warm">${t.pd_arch_l[6]}</span><span class="chip warm">${t.pd_arch_l[7]}</span><span class="chip">${t.pd_arch_l[8]}</span></div></div>
+    </div>
+    <p class="note" style="margin-top:16px">${t.pd_foot}</p>
+  </section>
+
+  <!-- MDM STUDIO — NEW vs. EXISTING -->
+  <section id="s3" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.st_eye}</span>
+      <h2>${t.st_h}</h2>
+      <p class="subtitle" style="margin-top:8px;margin-bottom:32px">${t.st_intro}</p>
+
+      <h3 style="margin-top:0">${t.st_gap_h}</h3>
+      <div class="grid g2" style="margin-top:16px">${t.st_gaps.map(([h,b])=>`<div class="card" style="border-top:3px solid #dc2626"><h3 style="color:#dc2626">❌ ${h}</h3><p class="note">${b}</p></div>`).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_new_h}</h3>
+      <div class="grid g2" style="margin-top:16px">${t.st_new.map(([h,b,icon])=>`<div class="card" style="border-top:3px solid var(--ok)"><div class="icon">${icon}</div><h3>${h}</h3><p class="note">${b}</p></div>`).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_cmp_h}</h3>
+      <table style="margin-top:12px"><thead><tr>${t.st_cmp_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.st_cmp.map(([f,old_,new_])=>`<tr><td><b>${f}</b></td><td>${old_}</td><td style="color:var(--ok);font-weight:600">${new_}</td></tr>`).join('')}</tbody></table>
+
+      <h3 style="margin-top:48px">${t.st_layers_h}</h3>
+      <div class="grid g2" style="margin-top:16px">${t.st_layers.map(([h,b],i)=>{
+        const colors = ['var(--accent)','var(--ok)','var(--warn)','var(--warm)'];
+        return `<div class="moat"><div class="moat-num" style="background:${colors[i]}20;color:${colors[i]}">${i+1}</div><div><h3>${h}</h3><p class="note">${b}</p></div></div>`;
+      }).join('')}</div>
+
+      <div class="quote-block" style="margin-top:48px;border-left-color:var(--warm)">
+        <q style="font-size:20px">${t.st_pitch}</q>
+      </div>
+
+      <h3 style="margin-top:48px">${t.st_demo_h}</h3>
+      <div class="timeline" style="margin-top:16px">${t.st_demo.map(([time,title,desc])=>`<div class="tstep"><div class="num" style="font-size:12px;width:44px;height:44px">${time}</div><div class="b"><b>${title}</b><br><span style="color:var(--muted)">${desc}</span></div></div>`).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_stake_h}</h3>
+      <div class="grid g3" style="margin-top:16px">${t.st_stake.map(([role,items])=>{
+        const icons = {CFO:'💼','Data Steward':'🔧',IT:'🖥️'};
+        return `<div class="card"><div class="icon">${icons[role]||'📋'}</div><h3>${role}</h3><ul style="list-style:none;padding:0;margin-top:12px">${items.split('|').map(x=>`<li style="margin:8px 0;font-size:13px;color:var(--muted);line-height:1.5;display:flex;gap:6px;align-items:flex-start"><span style="color:var(--ok);flex-shrink:0">✓</span>${x}</li>`).join('')}</ul></div>`;
+      }).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_roi_h}</h3>
+      <table style="margin-top:12px"><thead><tr>${t.st_roi_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.st_roi.map(r=>`<tr>${r.map((c,i)=>`<td${i===3?' style="color:var(--ok);font-weight:700"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="callout" style="margin-top:16px"><span class="lab">ROI</span><p class="note">${t.st_roi_foot}</p></div>
+
+      <h3 style="margin-top:48px">${t.st_usp_h}</h3>
+      <div class="compare" style="margin-top:16px">
+        <div class="compare-col bad"><h4>Andere MDM-Tools</h4><ul>${t.st_usp_old.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="compare-col good"><h4>MDM Studio</h4><ul>${t.st_usp_new.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+
+      <div class="verdict-box" style="margin-top:48px">
+        <q style="font-family:'Playfair Display',serif;font-size:20px;line-height:1.4;display:block;color:#fff;position:relative">${t.st_close}</q>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;position:relative">${t.st_cta.map(x=>`<span class="pill" style="background:rgba(255,255,255,.15);color:#fff;font-size:13px;padding:8px 16px">${x}</span>`).join('')}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKET -->
+  <section id="s4" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.mk_eye}</span>
+      <h2>${t.mk_h}</h2>
+      <div class="grid g4" style="margin-top:24px">${t.mk_tim.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
+      <h3 style="margin-top:40px">${t.mk_cl_h}</h3>
+      <table style="margin-top:12px"><thead><tr>${t.mk_cl_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.mk_cl.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <h3 style="margin-top:40px">${t.mk_rd_h}</h3>
+      <div class="radar-wrap"><div id="radar"></div><div><p class="note">${t.mk_rd_b}</p><div class="legend">
+        <span><span class="dot" style="background:#2563eb"></span>${t.mk_rd_leg[0]}</span>
+        <span><span class="dot" style="background:#ea580c"></span>${t.mk_rd_leg[1]}</span>
+        <span><span class="dot" style="background:#9ca3af"></span>${t.mk_rd_leg[2]}</span>
+        <span><span class="dot" style="background:#059669"></span>${t.mk_rd_leg[3]}</span>
+      </div></div></div>
+      <h3 style="margin-top:40px">${t.mk_mo_h}</h3>
+      <div class="grid g2" style="margin-top:12px">${t.mk_mo.map(([p,h,b])=>`<div class="moat"><div class="moat-num">${p.replace('Moat ','')}</div><div><h3>${h}</h3><p class="note">${b}</p></div></div>`).join('')}</div>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section id="s5" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+    <span class="section-label">${t.pf_eye}</span>
+    <h2>${t.pf_h}</h2>
+    <div class="grid g2" style="margin-top:24px">
+      <div class="card"><span class="pill ok">${t.pf_kt_p}</span><h3 style="margin-top:12px">Katadyn Group</h3><p class="note">${t.pf_kt_b}</p><div class="chips" style="margin-top:14px"><span class="chip">Dynamics BC × 3</span><span class="chip">Navision × 2</span><span class="chip">Abacus</span><span class="chip">Gestimum</span></div></div>
+      <div class="card"><span class="pill ok">${t.pf_ek_p}</span><h3 style="margin-top:12px">EKZ — Elektrizitätswerke Kt. Zürich</h3><p class="note">${t.pf_ek_b}</p><div class="chips" style="margin-top:14px"><span class="chip">SAP IS-U</span><span class="chip">GIS</span><span class="chip">Billing</span><span class="chip">SAP Fiori</span></div></div>
+    </div>
+    <h3 style="margin-top:40px">${t.pf_kpi_h}</h3>
+    <div class="grid g3" style="margin-top:12px">${t.pf_kpi.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
+    <p class="note" style="margin-top:16px">${t.pf_foot}</p>
+    </div>
+  </section>
+
+  <!-- ECONOMICS -->
+  <section id="s6" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.ec_eye}</span>
+      <h2>${t.ec_h}</h2>
+      <div class="grid g3" style="margin-top:24px">${t.ec_pr.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
+      <h3 style="margin-top:40px">${t.ec_tr_h}</h3>
+      <div id="trajectory" style="margin-top:12px"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#2563eb"></span>${t.ec_tr_l[0]}</span>
+        <span><span class="dot" style="background:#ea580c"></span>${t.ec_tr_l[1]}</span>
+        <span><span class="dot" style="background:#059669"></span>${t.ec_tr_l[2]}</span>
+      </div>
+      <div class="grid g2" style="margin-top:32px">
+        <div class="card"><h3>${t.ec_ue_h}</h3><ul style="list-style:none;padding:0;margin-top:12px">${t.ec_ue.map(x=>`<li style="margin:8px 0;font-size:14px;color:var(--muted);line-height:1.5">${x}</li>`).join('')}</ul></div>
+        <div class="card"><h3>${t.ec_gtm_h}</h3><ul style="list-style:none;padding:0;margin-top:12px">${t.ec_gtm.map(x=>`<li style="margin:8px 0;font-size:14px;color:var(--muted);line-height:1.5">${x}</li>`).join('')}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="s7">
+    <span class="section-label">${t.rm_eye}</span>
+    <h2>${t.rm_h}</h2>
+    <p class="note" style="margin-bottom:24px">${t.rm_intro}</p>
+    <div style="display:grid;gap:10px">${t.rm_gap.map(([h,d,eff],i)=>`<div class="gap-item"><div class="no">${i+1}</div><div><div class="t">${h}</div><div class="d">${d}</div></div><div class="eff">${eff}</div></div>`).join('')}</div>
+    <h3 style="margin-top:40px">${t.rm_t_h}</h3>
+    <div class="timeline">${t.rm_t.map(([h,b])=>`<div class="tstep"><div class="num">${h}</div><div class="b">${b}</div></div>`).join('')}</div>
+  </section>
+
+  <!-- RISKS & VERDICT -->
+  <section id="s8" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.rk_eye}</span>
+      <h2>${t.rk_h}</h2>
+      <table style="margin-top:16px"><thead><tr>${t.rk_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rk.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="verdict-box">
+        <span class="pill" style="background:rgba(255,255,255,.15);color:#fff">${t.rk_v_p}</span>
+        <h2 style="margin-top:16px">${t.rk_v_h}</h2>
+        <p style="margin-top:12px">${t.rk_v_b1}</p>
+        <p style="margin-top:10px">${t.rk_v_b2}</p>
+      </div>
+    </div>
+  </section>
+
+  <footer><span style="font-weight:600;color:var(--ink)">ClarixDataEngine · Pitch v0.1</span><span>${t.ftr}</span></footer>
+  `;
+  $('#app').innerHTML = html;
+  buildSidenav();
+  setTimeout(()=>{drawRadar();drawTrajectory();drawPipeline();},100);
+}
+
+function buildSidenav(){
+  const nav = $('#topnav');
+  if(!nav) return;
+  const t = T[lang].tabs;
+  nav.innerHTML = Array.from({length:SECTIONS},(_,i)=>
+    `<a href="#s${i}" data-s="${i}">
+       <span class="num">${i+1}</span>
+       <span class="txt">${t[i]}</span>
+     </a>`
+  ).join('');
+  updateSidenav();
+}
+
+function updateSidenav(){
+  const tops = Array.from({length:SECTIONS},(_,i)=>{
+    const el = $(`#s${i}`);
+    return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+  });
+  const scrollY = window.scrollY + window.innerHeight/3;
+  let active = 0;
+  tops.forEach((t,i)=>{ if(scrollY >= t) active = i; });
+  $$('.topnav a').forEach((a,i)=>a.classList.toggle('active', i===active));
+}
+window.addEventListener('scroll', updateSidenav, {passive:true});
+
+// ============ RADAR ============
+function drawRadar(){
+  const root = $('#radar'); if(!root) return; root.innerHTML='';
+  const axes = T[lang].mk_rd_axes;
+  const leg = T[lang].mk_rd_leg;
+  const data = [
+    { name:leg[0], color:'#2563eb', values:[4,5,5,5,3,5] },
+    { name:leg[1], color:'#ea580c', values:[1,2,2,4,5,2] },
+    { name:leg[2], color:'#9ca3af', values:[5,4,2,3,4,5] },
+    { name:leg[3], color:'#059669', values:[2,1,3,4,5,3] }
+  ];
+  const W=360,H=360,cx=W/2,cy=H/2,R=128;
+  const svg = d3.select(root).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('class','chart');
+  const N = axes.length, ang = i => (Math.PI*2*i/N)-Math.PI/2;
+  for(let r=1;r<=5;r++){
+    svg.append('polygon')
+      .attr('points', d3.range(N).map(i=>[cx+Math.cos(ang(i))*R*r/5, cy+Math.sin(ang(i))*R*r/5].join(',')).join(' '))
+      .attr('fill','none').attr('stroke','#e5e7eb').attr('stroke-width', r===5?1.2:0.6);
+  }
+  axes.forEach((a,i)=>{
+    const x=cx+Math.cos(ang(i))*R, y=cy+Math.sin(ang(i))*R;
+    svg.append('line').attr('x1',cx).attr('y1',cy).attr('x2',x).attr('y2',y).attr('stroke','#e5e7eb');
+    const lx=cx+Math.cos(ang(i))*(R+20), ly=cy+Math.sin(ang(i))*(R+20);
+    svg.append('text').attr('x',lx).attr('y',ly).attr('text-anchor','middle').attr('dominant-baseline','middle')
+      .attr('font-size','11.5').attr('font-family','Inter').attr('fill','#6b7280').text(a);
+  });
+  data.forEach((d,idx)=>{
+    const pts = d.values.map((v,i)=>[cx+Math.cos(ang(i))*R*v/5, cy+Math.sin(ang(i))*R*v/5]);
+    const poly = svg.append('polygon').attr('points', pts.map(p=>p.join(',')).join(' '))
+      .attr('fill', d.color).attr('fill-opacity', 0).attr('stroke', d.color).attr('stroke-width', 1.8)
+      .style('transform-origin','center').style('transform','scale(.6)').style('opacity',0);
+    poly.transition().duration(700).delay(idx*120).style('opacity',1).style('transform','scale(1)').attr('fill-opacity',0.10);
+    pts.forEach(p=>svg.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',2.5).attr('fill',d.color).attr('opacity',0)
+      .transition().delay(idx*120+400).duration(300).attr('opacity',1));
+  });
+}
+
+// ============ TRAJECTORY ============
+function drawTrajectory(){
+  const root = $('#trajectory'); if(!root) return; root.innerHTML='';
+  const months=[0,3,6,9,12,15,18,21,24];
+  const logos=[2,2,4,5,6,8,11,14,17];
+  const arr=[0,.08,.22,.38,.62,.95,1.35,1.85,2.30];
+  const sub=[0,.05,.15,.22,.28,.32,.36,.38,.40];
+  const W=900,H=320,m={l:48,r:60,t:18,b:36};
+  const svg=d3.select(root).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('class','chart');
+  const x=d3.scaleLinear().domain([0,24]).range([m.l,W-m.r]);
+  const yL=d3.scaleLinear().domain([0,20]).range([H-m.b,m.t]);
+  const yA=d3.scaleLinear().domain([0,2.5]).range([H-m.b,m.t]);
+  d3.range(0,21,5).forEach(t=>svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',yL(t)).attr('y2',yL(t)).attr('stroke','#e5e7eb').attr('stroke-dasharray','2 3'));
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',H-m.b).attr('y2',H-m.b).attr('stroke','#9ca3af');
+  [0,6,12,18,24].forEach(t=>svg.append('text').attr('x',x(t)).attr('y',H-m.b+18).attr('text-anchor','middle').attr('font-size','11').attr('fill','#5e5e5e').text('M'+t));
+  [0,5,10,15,20].forEach(v=>svg.append('text').attr('x',m.l-8).attr('y',yL(v)+3).attr('text-anchor','end').attr('font-size','11').attr('fill','#5e5e5e').text(v));
+  [0,.5,1,1.5,2,2.5].forEach(v=>svg.append('text').attr('x',W-m.r+8).attr('y',yA(v)+3).attr('text-anchor','start').attr('font-size','11').attr('fill','#5e5e5e').text(v.toFixed(1)+'M'));
+  const lineL=d3.line().x((_,i)=>x(months[i])).y(d=>yL(d)).curve(d3.curveMonotoneX);
+  const lineA=d3.line().x((_,i)=>x(months[i])).y(d=>yA(d)).curve(d3.curveMonotoneX);
+  const areaA=d3.area().x((_,i)=>x(months[i])).y0(H-m.b).y1(d=>yA(d)).curve(d3.curveMonotoneX);
+  svg.append('path').datum(arr).attr('d',areaA).attr('fill','#ea580c').attr('fill-opacity',.10);
+  const pa=svg.append('path').datum(arr).attr('d',lineA).attr('fill','none').attr('stroke','#ea580c').attr('stroke-width',2.2);
+  const pl=svg.append('path').datum(logos).attr('d',lineL).attr('fill','none').attr('stroke','#2563eb').attr('stroke-width',2.2);
+  const lineS=d3.line().x((_,i)=>x(months[i])).y(d=>yL(d*20)).curve(d3.curveMonotoneX);
+  const ps=svg.append('path').datum(sub).attr('d',lineS).attr('fill','none').attr('stroke','#059669').attr('stroke-width',1.8).attr('stroke-dasharray','4 3');
+  [pl,pa,ps].forEach(p=>{const L=p.node().getTotalLength();p.attr('stroke-dasharray',L+' '+L).attr('stroke-dashoffset',L).transition().duration(1400).attr('stroke-dashoffset',0)});
+  svg.append('text').attr('x',x(24)+6).attr('y',yL(17)).attr('font-size','12').attr('font-weight','600').attr('fill','#2563eb').text('17 ' + (lang==='de'?'Logos':'logos')).attr('opacity',0).transition().delay(1400).duration(300).attr('opacity',1);
+  svg.append('text').attr('x',x(24)-100).attr('y',yA(2.30)-8).attr('font-size','12').attr('font-weight','600').attr('fill','#ea580c').text('CHF 2.3M ARR').attr('opacity',0).transition().delay(1400).duration(300).attr('opacity',1);
+}
+
+// ============ PIPELINE ANIMATION ============
+function drawPipeline(){
+  const root = $('#pipeline-svg'); if(!root) return; root.innerHTML='';
+  const W=900,H=240;
+  const svg = d3.select(root).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('class','chart');
+  // source columns
+  const srcX = [120, 120, 120], srcY = [50,120,190];
+  const labels = lang==='de'
+    ? ['Dynamics BC: „Müller AG, Zürich"','Navision: „Mueller A.G., Zurich"','Abacus: „MÜLLER AG, Zch"']
+    : ['Dynamics BC: "Müller AG, Zürich"','Navision: "Mueller A.G., Zurich"','Abacus: "MÜLLER AG, Zch"'];
+  const colors = ['#ea580c','#d97706','#059669'];
+  // mid match box
+  const midX = 460, midY = 120;
+  // golden record
+  const gx = 760, gy = 120;
+  // arrows
+  const defs = svg.append('defs');
+  defs.append('marker').attr('id','arr').attr('viewBox','0 -5 10 10').attr('refX',8).attr('refY',0).attr('markerWidth',8).attr('markerHeight',8).attr('orient','auto').append('path').attr('d','M0,-5L10,0L0,5').attr('fill','#a8a39a');
+  // source nodes
+  srcY.forEach((y,i)=>{
+    svg.append('rect').attr('x',srcX[i]-110).attr('y',y-22).attr('width',230).attr('height',44).attr('rx',8).attr('fill','#fff').attr('stroke',colors[i]).attr('stroke-width',1.5);
+    svg.append('text').attr('x',srcX[i]).attr('y',y+5).attr('text-anchor','middle').attr('font-size','12.5').attr('font-family','Inter').attr('fill','#334155').text(labels[i]);
+    svg.append('line').attr('x1',srcX[i]+115).attr('y1',y).attr('x2',midX-110).attr('y2',midY).attr('stroke','#a8a39a').attr('stroke-dasharray','3 4').attr('marker-end','url(#arr)');
+  });
+  // MDM box
+  svg.append('rect').attr('x',midX-110).attr('y',midY-44).attr('width',220).attr('height',88).attr('rx',12).attr('fill','#eff6ff').attr('stroke','#2563eb').attr('stroke-width',2);
+  svg.append('text').attr('x',midX).attr('y',midY-12).attr('text-anchor','middle').attr('font-family','Playfair Display').attr('font-size','15').attr('font-weight','600').attr('fill','#1e40af').text('Clarix MDM');
+  svg.append('text').attr('x',midX).attr('y',midY+10).attr('text-anchor','middle').attr('font-size','11.5').attr('fill','#1e40af').text(lang==='de'?'Matching + Survivorship':'Matching + Survivorship');
+  svg.append('text').attr('x',midX).attr('y',midY+28).attr('text-anchor','middle').attr('font-size','10.5').attr('fill','#5e5e5e').text(lang==='de'?'Confidence 96%':'Confidence 96%');
+  // arrow to golden
+  svg.append('line').attr('x1',midX+110).attr('y1',midY).attr('x2',gx-78).attr('y2',gy).attr('stroke','#2563eb').attr('stroke-width',2).attr('marker-end','url(#arr)');
+  // Golden Record
+  svg.append('rect').attr('x',gx-78).attr('y',gy-44).attr('width',156).attr('height',88).attr('rx',12).attr('fill','url(#goldgrad)').attr('stroke','#c69b3a').attr('stroke-width',2);
+  const g = defs.append('linearGradient').attr('id','goldgrad').attr('x1','0').attr('x2','1');
+  g.append('stop').attr('offset','0%').attr('stop-color','#fff6dc');
+  g.append('stop').attr('offset','100%').attr('stop-color','#f6e4a4');
+  svg.append('text').attr('x',gx).attr('y',gy-10).attr('text-anchor','middle').attr('font-family','Playfair Display').attr('font-size','14').attr('font-weight','600').attr('fill','#6b4d12').text('Golden Record');
+  svg.append('text').attr('x',gx).attr('y',gy+10).attr('text-anchor','middle').attr('font-size','12').attr('font-weight','600').attr('fill','#334155').text('Müller AG');
+  svg.append('text').attr('x',gx).attr('y',gy+27).attr('text-anchor','middle').attr('font-size','11').attr('fill','#5e5e5e').text('CH-8000 Zürich');
+  // animated travelling dots
+  function animateDot(x1,y1,x2,y2,delay,color){
+    const d = svg.append('circle').attr('r',4).attr('fill',color).attr('cx',x1).attr('cy',y1).attr('opacity',0);
+    d.transition().delay(delay).duration(200).attr('opacity',1).transition().duration(1200).attr('cx',x2).attr('cy',y2).transition().duration(200).attr('opacity',0).remove();
+  }
+  function loop(){
+    srcY.forEach((y,i)=>animateDot(srcX[i]+115,y,midX-110,midY,i*350,colors[i]));
+    setTimeout(()=>animateDot(midX+110,midY,gx-78,gy,0,'#c69b3a'),1700);
+    setTimeout(loop,3400);
+  }
+  loop();
+}
+
+// ============ LANG TOGGLE ============
+$$('.langbar button').forEach(b=>b.addEventListener('click', ()=>{
+  lang = b.dataset.lang;
+  $$('.langbar button').forEach(x=>x.classList.toggle('active', x===b));
+  render();
+}));
+
+// ============ COUNT-UP ANIMATION ============
+function countUp(){
+  $$('.hero-stat .val').forEach(el=>{
+    const m = el.textContent.match(/^(\d[\d\s.,]*)/);
+    if(!m) return;
+    const finalTxt = el.innerHTML;
+    const target = parseInt(m[1].replace(/[\s.,]/g,''),10);
+    if(target < 10) return;
+    el.innerHTML = finalTxt.replace(m[1],'0');
+    let start = null, dur = 1200;
+    function step(ts){
+      if(!start) start = ts;
+      const p = Math.min(1,(ts-start)/dur);
+      const eased = 1-Math.pow(1-p,3);
+      const val = Math.round(target*eased);
+      const fmt = val.toLocaleString(lang==='de'?'de-CH':'en-US').replace(/,/g,' ');
+      el.innerHTML = finalTxt.replace(m[1], fmt);
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+// ============ SCROLL REVEAL ============
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.animationDelay = '0.1s';
+      e.target.classList.add('fade-in');
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:0.1});
+
+render();
+setTimeout(countUp, 300);
+setTimeout(()=>{
+  $$('.card, .gap-item, .tstep, .moat').forEach(el=>observer.observe(el));
+},200);
+</script>
+</body>
 </html>

@@ -25,13 +25,13 @@ import {
 // ─── Design tokens ──────────────────────────────────────────────────────────
 
 const T = {
-  bg:       '#0a0f1e',
-  surface:  'rgba(255,255,255,0.03)',
-  card:     'rgba(255,255,255,0.04)',
-  border:   'rgba(255,255,255,0.07)',
-  text:     '#f8fafc',
-  muted:    '#94a3b8',
-  dimmed:   '#475569',
+  bg:       '#f8fafc',
+  surface:  '#ffffff',
+  card:     '#ffffff',
+  border:   '#e2e8f0',
+  text:     '#0f172a',
+  muted:    '#475569',
+  dimmed:   '#64748b',
   accent:   '#3b82f6',
   gold:     '#fbbf24',
   goldDim:  'rgba(251,191,36,0.12)',
@@ -82,7 +82,7 @@ function ConfidenceBar({ value, width = 60 }: { value: number; width?: number })
   const color = pct >= 85 ? T.success : pct >= 60 ? T.warning : T.danger;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-      <div style={{ width, height: 5, background: 'rgba(255,255,255,0.07)', borderRadius: 3, overflow: 'hidden' }}>
+      <div style={{ width, height: 5, background: '#e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
         <div style={{
           width: `${pct}%`, height: '100%', borderRadius: 3,
           background: color,
@@ -359,7 +359,7 @@ function RuleEditorPanel({ config, onChange }: {
                     onChange={e => handleSurvivorChange(field, e.target.value)}
                     style={{
                       flex: 1, padding: '5px 8px', borderRadius: 6,
-                      background: 'rgba(0,0,0,0.3)', border: `1px solid ${T.border}`,
+                      background: '#ffffff', border: `1px solid ${T.border}`,
                       color: T.text, fontSize: 11, outline: 'none', cursor: 'pointer',
                       fontFamily: 'inherit',
                     }}
@@ -451,7 +451,7 @@ function GoldenRecordPanel({ record }: { record: GoldenRecord }) {
                 display: 'grid', gridTemplateColumns: '90px 1fr 60px 80px',
                 alignItems: 'center', gap: 6,
                 padding: '5px 8px', borderRadius: 6,
-                background: isEmpty ? 'rgba(248,113,113,0.06)' : 'rgba(255,255,255,0.02)',
+                background: isEmpty ? 'rgba(248,113,113,0.08)' : '#f8fafc',
               }}>
                 <span style={{ fontSize: 10, color: T.dimmed, fontWeight: 600 }}>
                   {FIELD_META[field].label}
@@ -550,7 +550,7 @@ export default function MDMStudio() {
               fontSize: 10, padding: '2px 8px', borderRadius: 10,
               background: 'rgba(167,139,250,0.15)', border: '1px solid rgba(167,139,250,0.3)',
               color: T.purple, fontWeight: 700,
-            }}>INTERACTIVE POC</span>
+            }}>PRODUCTION UI</span>
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: 12, color: T.muted }}>
             Tune matching rules and survivorship in real-time — see the Golden Record adapt instantly

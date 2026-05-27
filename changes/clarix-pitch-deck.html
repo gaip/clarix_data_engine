@@ -4,121 +4,123 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>ClarixDataEngine — Fabric MDM Accelerator</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style id="cssBase">
-:root{--ink:#0c0e12;--muted:#5e5e5e;--hint:#a8a39a;--paper:#f6f3ec;--paper-2:#efece3;--card:#fff;--line:#e4dfd2;--soft:#efece3;--accent:#1158a8;--accent-2:#2477d6;--accent-soft:#e6effa;--accent-ink:#0a3f7a;--warm:#d85a30;--warm-soft:#fbe7dc;--warm-ink:#7a2c12;--ok:#149469;--ok-soft:#dff3eb;--warn:#c98a2b;--warn-soft:#fbf1de;--grad:linear-gradient(135deg,#1158a8,#2477d6);--shadow:0 1px 2px rgba(15,17,21,.04),0 6px 24px -8px rgba(15,17,21,.08);--shadow-lift:0 2px 4px rgba(15,17,21,.05),0 18px 40px -16px rgba(15,17,21,.18)}
-*{box-sizing:border-box}html,body{margin:0;padding:0}
-body{background:radial-gradient(1100px 600px at 88% -10%,rgba(36,119,214,.10),transparent 60%),radial-gradient(900px 500px at -5% 10%,rgba(216,90,48,.07),transparent 55%),var(--paper);color:var(--ink);font-family:"Hanken Grotesk",sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;min-height:100vh}
-.wrap{max-width:1140px;margin:0 auto;padding:clamp(20px,4vw,56px)}
-.langbar{position:fixed;top:20px;right:20px;z-index:200;display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:99px;padding:4px;box-shadow:var(--shadow)}
-.langbar button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--muted);background:none;border:none;padding:6px 14px;border-radius:99px;cursor:pointer;transition:all .2s}
-.langbar button.active{background:var(--ink);color:#fff}
-.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--hint);font-weight:600}
-h1{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(36px,5.6vw,62px);line-height:1.02;letter-spacing:-.02em;margin:10px 0 0}
-h1 .accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(24px,3vw,30px);letter-spacing:-.01em;margin:0 0 8px;line-height:1.15}
-h3{font-family:"Fraunces",serif;font-weight:500;font-size:19px;margin:0 0 6px}
-p{margin:8px 0;color:#2a2a2a}
-.lede{font-size:clamp(17px,1.7vw,19px);color:#3a3a3a;max-width:64ch;margin-top:20px;line-height:1.55}
-.meta{display:flex;flex-wrap:wrap;gap:22px;margin-top:26px;font-size:13.5px;color:var(--muted)}
-.meta b{color:var(--ink);font-weight:600}
-.section-head{margin:0 0 22px}.section-head .eyebrow{display:block;margin-bottom:8px}
-.note{font-size:13.5px;color:var(--muted);max-width:72ch;line-height:1.6}
-.pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+:root{--ink:#334155;--muted:#6b7280;--hint:#9ca3af;--paper:#ffffff;--paper-2:#f9fafb;--card:#ffffff;--line:#e5e7eb;--soft:#f3f4f6;--accent:#2563eb;--accent-2:#3b82f6;--accent-soft:#eff6ff;--accent-ink:#1e40af;--warm:#ea580c;--warm-soft:#fff7ed;--warm-ink:#9a3412;--ok:#059669;--ok-soft:#ecfdf5;--warn:#d97706;--warn-soft:#fffbeb;--grad:linear-gradient(135deg,#2563eb,#7c3aed);--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);--shadow-lift:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;font-size:15px}
+.topnav-wrap {position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(249,250,251,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;justify-content:center;padding:0 24px;}
+.topnav-inner {display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1080px;}
+.topnav {display:flex;gap:28px;overflow-x:auto;scrollbar-width:none;}
+.topnav::-webkit-scrollbar {display:none;}
+.topnav a {text-decoration:none;font-size:13px;font-weight:500;color:var(--muted);padding:18px 0;display:flex;align-items:center;gap:8px;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.topnav a.active {color:var(--accent);font-weight:600;border-bottom-color:var(--accent);}
+.topnav a:hover {color:var(--ink);}
+.topnav a .num {width:18px;height:18px;border-radius:50%;background:var(--line);color:var(--muted);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.topnav a.active .num {background:var(--accent);color:#fff;}
+.langbar{display:flex;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:99px;padding:3px;box-shadow:var(--shadow);flex-shrink:0;margin-left:24px;}
+.langbar button{font:inherit;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);background:none;border:none;padding:7px 14px;border-radius:99px;cursor:pointer;transition:all .2s}
+.langbar button.active{background:var(--accent);color:#fff}
+@media(max-width:900px){.topnav{gap:16px;}}
+@media(max-width:600px){.langbar{display:none;}}
+section{padding:80px 24px;max-width:1080px;margin:0 auto;scroll-margin-top:80px}
+.hero-section{min-height:100vh;display:flex;align-items:center;padding-top:0;padding-bottom:0}
+h1{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(40px,6vw,72px);line-height:1.05;letter-spacing:-.03em}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(28px,3.5vw,42px);letter-spacing:-.02em;line-height:1.15;margin-bottom:16px}
+h3{font-weight:700;font-size:18px;margin-bottom:6px}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;padding:6px 14px;background:var(--accent-soft);border-radius:99px}
+.subtitle{font-size:clamp(17px,1.8vw,20px);color:var(--muted);max-width:60ch;line-height:1.6;margin-top:16px}
+.divider{border:none;height:1px;background:var(--line);margin:0}
+.note{font-size:14px;color:var(--muted);line-height:1.7;max-width:65ch}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .pill.accent{background:var(--accent-soft);color:var(--accent-ink)}.pill.ok{background:var(--ok-soft);color:var(--ok)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.warm{background:var(--warm-soft);color:var(--warm-ink)}
 </style>
 <style id="cssLayout">
-.hero{padding:34px 0 40px;border-bottom:1px solid var(--line);position:relative}
-.hero .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.hbadge{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}
-.hbadge.accent{background:var(--accent-soft);border-color:#cfe0ee;color:var(--accent-ink)}
-.hbadge.warm{background:var(--warm-soft);border-color:#f3d2c0;color:var(--warm-ink)}
-.tabs{position:sticky;top:0;background:rgba(246,243,236,.92);backdrop-filter:blur(10px);z-index:50;display:flex;flex-wrap:wrap;gap:2px;margin:28px 0 36px;border-bottom:1px solid var(--line);padding-top:14px}
-.tab{font:inherit;font-size:13.5px;font-weight:500;color:var(--muted);background:none;border:none;padding:12px 14px 16px;border-bottom:2px solid transparent;cursor:pointer;display:flex;gap:8px;align-items:center;transition:color .15s}
-.tab .n{font-family:"Fraunces",serif;font-size:11.5px;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--muted);display:flex;align-items:center;justify-content:center}
-.tab:hover{color:var(--ink)}.tab.active{color:var(--ink);border-bottom-color:var(--ink)}
-.tab.active .n{background:var(--ink);color:#fff}
-.view{display:none;animation:fade .35s ease}.view.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+.hero-inner{max-width:720px}
+.hero-inner .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:48px}
+.hero-stat{padding:20px;background:var(--paper-2);border-radius:var(--radius);border:1px solid var(--line)}
+.hero-stat .val{font-family:"Playfair Display",serif;font-size:28px;font-weight:700;color:var(--ink);line-height:1.1}
+.hero-stat .lab{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500}
+.alt-bg{background:var(--paper-2)}
+.grid{display:grid;gap:20px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
-.card .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);font-weight:600;margin-bottom:8px}
-.card .v{font-family:"Fraunces",serif;font-size:32px;font-weight:500;line-height:1.05;letter-spacing:-.01em}
-.card .v small{font-size:13.5px;color:var(--hint);font-family:"Hanken Grotesk",sans-serif;font-weight:400;margin-left:4px}
-.card .desc{font-size:13.5px;color:var(--muted);margin-top:12px;line-height:1.55}
-.kbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:0 0 30px}
-.bigstat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
-.bigstat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
-.bigstat .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);font-weight:600}
-.bigstat .v{font-family:"Fraunces",serif;font-size:38px;font-weight:500;line-height:1;letter-spacing:-.015em;margin-top:8px}
-.bigstat .v small{font-size:13px;color:var(--hint);font-family:"Hanken Grotesk",sans-serif;font-weight:400;display:block;margin-top:4px}
-.bigstat .accentbar{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .9s ease}
-.bigstat.in .accentbar{transform:scaleX(1)}
-table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hint);font-weight:600;background:var(--paper-2)}
-tr:last-child td{border-bottom:none}tr:hover td{background:rgba(36,119,214,.025)}
-.quote{font-family:"Fraunces",serif;font-style:italic;font-size:23px;line-height:1.4;padding:14px 0 14px 22px;margin:22px 0;border-left:3px solid var(--accent);max-width:60ch}
-.quote .who{display:block;font-size:14px;font-style:normal;color:var(--muted);margin-top:8px;font-family:"Hanken Grotesk"}
-.arch{display:grid;gap:10px}
-.layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow)}
-.layer.hub{border:2px solid var(--accent);background:linear-gradient(180deg,#fff,#fafcff)}
-.layer .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);font-weight:600;margin-bottom:8px}
+.card .icon{font-size:28px;margin-bottom:12px}
+.card .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hint);font-weight:600;margin-bottom:6px}
+.card .v{font-family:"Playfair Display",serif;font-size:32px;font-weight:700;line-height:1.1}
+.card .v small{font-size:13px;color:var(--muted);font-family:"Inter",sans-serif;font-weight:400;display:block;margin-top:4px}
+.card .desc{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:14px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--paper-2)}
+tr:last-child td{border-bottom:none}tr:hover td{background:var(--accent-soft)}
+.quote-block{padding:32px;background:var(--paper-2);border-radius:var(--radius);border-left:4px solid var(--accent);margin:32px 0}
+.quote-block q{font-family:"Playfair Display",serif;font-size:22px;line-height:1.4;display:block;font-style:italic}
+.quote-block cite{font-size:14px;color:var(--muted);margin-top:12px;display:block;font-style:normal}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+@media(max-width:680px){.compare{grid-template-columns:1fr}}
+.compare-col{padding:24px;border-radius:var(--radius);border:1px solid var(--line)}
+.compare-col.bad{border-top:3px solid #dc2626;background:#fef2f2}
+.compare-col.good{border-top:3px solid var(--ok);background:var(--ok-soft)}
+.compare-col h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+.compare-col li{margin:8px 0;font-size:14px;line-height:1.5;list-style:none;display:flex;gap:8px;align-items:flex-start}
+.compare-col li::before{content:"•";color:var(--hint);font-weight:bold;flex-shrink:0}
+.compare-col.bad li::before{color:#dc2626}
+.compare-col.good li::before{color:var(--ok)}
+.callout{background:linear-gradient(135deg,var(--accent-soft),#dbeafe);border:1px solid #bfdbfe;border-radius:var(--radius);padding:24px 28px;margin:24px 0}
+.callout .lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:8px}
+.verdict-box{background:linear-gradient(135deg,#eff6ff,#f0fdf4);color:var(--ink);border:1px solid #bfdbfe;border-radius:16px;padding:40px;margin:32px 0;position:relative;overflow:hidden}
+.verdict-box::before{content:"";position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:radial-gradient(circle,var(--accent-2),transparent 70%);opacity:.2}
+.verdict-box h2{color:var(--ink);position:relative}
+.verdict-box p{color:#334155;line-height:1.7;position:relative;max-width:60ch}
+.verdict-box b{color:var(--accent-ink)}
+.arch{display:grid;gap:8px;margin:24px 0}
+.layer{padding:14px 20px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card)}
+.layer.hub{border:2px solid var(--accent);background:var(--accent-soft)}
+.layer .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12.5px;padding:5px 12px;border-radius:99px;background:var(--soft);color:#3a3a3a}
-.chip.hub{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.chip{font-size:12px;padding:5px 12px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.chip.hub{background:var(--accent);color:#fff;font-weight:600}
 .chip.warm{background:var(--warm-soft);color:var(--warm-ink);font-weight:600}
-.flowarrow{text-align:center;color:var(--hint);font-size:14px;line-height:1.4}
-.istsoll{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:680px){.istsoll{grid-template-columns:1fr}}
-.istsoll .col{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
-.istsoll .col.bad{border-top:3px solid #b3392e}.istsoll .col.good{border-top:3px solid var(--ok)}
-.istsoll .col h4{margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--hint);font-weight:700}
-.istsoll .col p{margin:8px 0;font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
-.istsoll .col p::before{content:"";flex:0 0 6px;height:6px;margin-top:9px;border-radius:50%;background:var(--hint)}
-.istsoll .col.bad p::before{background:#b3392e;opacity:.6}
-.istsoll .col.good p::before{background:var(--ok)}
-.callout{background:linear-gradient(135deg,#eaf2fb,#dde9f7);border:1px solid #cfe0ee;border-radius:16px;padding:22px 26px;color:var(--accent-ink);position:relative;overflow:hidden;margin-top:20px}
-.callout::after{content:"";position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,var(--accent-2),transparent 70%);opacity:.08}
-.callout .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:8px;display:block}
-.callout b{color:var(--accent-ink)}
-.verdict{background:linear-gradient(135deg,#0c0e12,#1a1f2a);color:#fff;border-radius:18px;padding:32px 34px;margin-top:24px;position:relative;overflow:hidden;box-shadow:var(--shadow-lift)}
-.verdict::before{content:"";position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,var(--accent-2),transparent 70%);opacity:.18}
-.verdict h2{color:#fff;margin-top:14px;font-size:30px}
-.verdict p{color:#d9d6cf;line-height:1.6;max-width:62ch;position:relative}
-.verdict .pill{background:rgba(255,255,255,.12);color:#fff}
-.verdict b{color:#fff}
-.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:780px){.twocol{grid-template-columns:1fr}}
-.timeline{display:grid;gap:12px}
-.tstep{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:start;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);transition:transform .2s}
-.tstep:hover{transform:translateX(3px)}
-.tstep .h{font-family:"Fraunces",serif;font-size:24px;color:var(--accent);font-weight:600;line-height:1}
-.tstep .b{font-size:14.5px;line-height:1.55}
-.gap-item{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:grid;grid-template-columns:34px 1fr 90px;gap:14px;align-items:start;box-shadow:var(--shadow);transition:transform .2s}
-.gap-item:hover{transform:translateX(3px)}
-.gap-item .no{font-family:"Fraunces",serif;color:var(--accent);font-size:22px;font-weight:600;line-height:1}
-.gap-item .t{font-weight:600;font-size:15px}
-.gap-item .d{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.5}
-.gap-item .eff{font-size:11.5px;color:var(--accent-ink);background:var(--accent-soft);padding:6px 10px;border-radius:99px;text-align:center;font-weight:700;align-self:center;letter-spacing:.04em}
-svg.chart{width:100%;height:auto;display:block}
-.radar-wrap{display:grid;grid-template-columns:minmax(280px,1fr) minmax(260px,1.1fr);gap:30px;align-items:center}
+.flowarrow{text-align:center;color:var(--hint);font-size:13px;padding:4px 0}
+.radar-wrap{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin:24px 0}
 @media(max-width:780px){.radar-wrap{grid-template-columns:1fr}}
-.legend{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:14px}
-.legend .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:-1px}
-.pipeline{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
-ul.clean{margin:8px 0 0;padding-left:0;list-style:none}
-ul.clean li{margin:8px 0;font-size:14.5px;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
-ul.clean li::before{content:"→";color:var(--accent);font-weight:600;flex:0 0 14px}
-footer{margin-top:54px;padding-top:26px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.stamp{font-family:"Fraunces",serif;color:var(--ink);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-top:12px}
+.legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
+.pipeline{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:24px 0;box-shadow:var(--shadow)}
+svg.chart{width:100%;height:auto;display:block}
+.timeline{display:grid;gap:12px;margin:24px 0}
+.tstep{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:center;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);transition:transform .2s}
+.tstep:hover{transform:translateX(3px)}
+.tstep .num{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;color:var(--accent);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);border-radius:50%}
+.tstep .b{font-size:14px;line-height:1.5}
+.gap-item{padding:16px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);display:grid;grid-template-columns:40px 1fr 80px;gap:14px;align-items:center;transition:transform .2s}
+.gap-item:hover{transform:translateX(3px)}
+.gap-item .no{font-family:"Playfair Display",serif;color:var(--accent);font-size:18px;font-weight:700;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);border-radius:50%}
+.gap-item .t{font-weight:600;font-size:14px}
+.gap-item .d{font-size:13px;color:var(--muted);margin-top:2px}
+.gap-item .eff{font-size:11px;color:var(--accent-ink);background:var(--accent-soft);padding:5px 10px;border-radius:99px;text-align:center;font-weight:700}
+.moat{display:flex;gap:14px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);transition:transform .2s}
+.moat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+.moat .moat-num{width:36px;height:36px;border-radius:50%;background:var(--warm-soft);color:var(--warm-ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+footer{padding:40px 24px;max-width:1080px;margin:0 auto;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.fade-in{opacity:0;animation:fadeUp .6s ease forwards}
 </style>
 </head>
 <body>
-<div class="langbar"><button data-lang="de" class="active">DE</button><button data-lang="en">EN</button></div>
-<div class="wrap" id="app"></div>
+<div class="topnav-wrap">
+  <div class="topnav-inner">
+    <nav class="topnav" id="topnav"></nav>
+    <div class="langbar"><button data-lang="de" class="active">DE</button><button data-lang="en">EN</button></div>
+  </div>
+</div>
+<main id="app"></main>
 <script id="bootstrap">
 // =========================================================
 // ClarixDataEngine — Bilingual Pitch Deck (DE default / EN)
@@ -126,10 +128,10 @@ footer{margin-top:54px;padding-top:26px;border-top:1px solid var(--line);font-si
 const T = {
   de: {
     badge2:"DACH Mittelstand",
-    h1:`Die fehlende MDM-Schicht für<br><span class="accent">Microsoft Fabric.</span>`,
+    h1:`Die fehlende MDM-Schicht für<br><span class="grad">Microsoft Fabric.</span>`,
     lede:"Mittelständische Gruppen in der DACH-Region betreiben 4–8 verschiedene ERP-Systeme und sehen weder Kunden, Produkte noch globalen Umsatz konsolidiert. Fabric liefert das Fundament — wir liefern den Golden Record obendrauf. Produktisiert, deutschsprachig, FADP- und DSGVO-konform, ausgerollt in Monaten statt Jahren.",
     m:[["Käufer","CFO / CIO · CHF 100M–1B · 3–10 Tochtergesellschaften"],["Referenzen","Katadyn · EKZ"],["Stand","2 Referenzkunden live · v1.0 in 6–9 Monaten"]],
-    tabs:["Überblick","Problem","Produkt","Markt","Beweis","Wirtschaftlichkeit","Roadmap","Risiken & Urteil"],
+    tabs:["Überblick","Problem","Produkt","MDM Studio","Markt","Beweis","Wirtschaftlichkeit","Roadmap","Risiken & Urteil"],
     ov_stat:[["Zielmarkt","3 000","DACH-Gruppen"],["Implementierung","CHF 80–200k","Festpreis"],["Subscription","CHF 30–80k","pro Jahr"],["Ziel-ARR · 24 Mt.","CHF 1.5–2.5M","15–20 Logos"]],
     ov_gap_t:"Die Lücke", ov_gap_b:"Zwischen <b>Fabric pur</b> (kein MDM, kein Matching, kein Survivorship) und <b>Informatica / Reltio</b> (ab CHF 250k/Jahr, Enterprise-Team) gibt es in DACH heute kein glaubwürdiges Mittelstandsprodukt. Diese Lücke ist gross, stabil und wächst mit der Fabric-Adoption 2026–27.",
     ov_w_t:"Unser Hebel", ov_w_b:"Ein <b>verpackter Accelerator auf Fabric</b> mit DACH-ERP-Konnektoren (Dynamics BC, Navision, Abacus, Gestimum, SAP B1), deutschsprachigen Stammdaten-Regeln, FADP-/DSGVO-Defaults und kundenfähigem Regel-UI. Läuft im Tenant des Kunden — keine geteilten Daten.",
@@ -159,6 +161,64 @@ const T = {
     pd_arch_h:"Architektur — läuft im Fabric-Tenant des Kunden",
     pd_arch_l:["Quellsysteme","↓  Clarix Konnektoren · inkrementeller Sync · Schema-Drift · Retry","Bronze · Roh-Landung","Silver · bereinigt &nbsp;←&nbsp; Clarix MDM","Gold · Golden Records &nbsp;←&nbsp; Clarix Rules","Auslieferung","Power BI · Executive Dashboards","Purview · Lineage & Audit","Cosmos / Search · optional"],
     pd_foot:"<b>Single-Tenant by Design.</b> Clarix aggregiert nie über Kunden hinweg. Kein geteilter Lake, keine geteilten Modelle. Genau das macht das Angebot für Compliance-sensitive Schweizer und deutsche Käufer akzeptabel.",
+    st_eye:"MDM Studio", st_h:"Was unser MDM Studio NEU bringt.",
+    st_intro:"Die bestehende Architektur ist für <b>Reporting</b> gebaut. Unser MDM Studio ist für <b>Data Quality Governance</b> gebaut. Das eine zeigt Daten — das andere <b>verbessert</b> Daten und macht den Verbesserungsprozess selbst zum Produkt.",
+    st_gap_h:"Was die bestehende Architektur NICHT kann",
+    st_gaps:[
+      ["Kein visuelles Matching-Tuning","System Driven Import = starr konfigurierte ETL-Pipelines. Wenn zwei Datensätze nicht gematcht werden → IT-Ticket nötig."],
+      ["Keine Transparenz bei Konflikten","Power BI zeigt nur das Ergebnis. Bei widersprüchlichen Daten aus SAP vs. COGNOS vs. Salesforce → Black Box, wer gewinnt."],
+      ["Keine Self-Service Data Quality","User Driven Import = Excel hochladen, AD kontrolliert Zugriff. Keine Kontrolle über Deduplication, Matching oder Survivorship."],
+      ["Batch-orientiert, kein Echtzeit","Nächtliche Pipelines → Änderungen erst am nächsten Tag sichtbar. Kein What-If-Szenario möglich."]],
+    st_new_h:"Fünf neue Fähigkeiten",
+    st_new:[
+      ["Interactive Probabilistic Matching","In der bestehenden Architektur ist Matching unsichtbar und starr. Unser Studio macht es <b>transparent und konfigurierbar</b>.","🎯"],
+      ["Visual Survivorship Engine","Power BI zeigt nur das Endergebnis. Unser Studio zeigt <b>WIE</b> der Golden Record entsteht und lässt ihn anpassen.","🔀"],
+      ["No-Code Rule Editor","Demokratisiert Data Quality. Finance braucht nicht mehr die IT für jeden Matching-Konflikt.","🎛️"],
+      ["Real-Time Golden Record Preview","Trust through Transparency. CFOs sehen, <b>WARUM</b> der Golden Record so aussieht — in Echtzeit.","⚡"],
+      ["Explainable AI für Matching","Confidence-Scores + Feature-Gewichtung visuell erklärt. Kein Black-Box-Ergebnis.","🧠"]],
+    st_cmp_h:"Feature-Vergleich: Bestehend vs. MDM Studio",
+    st_cmp_th:["Feature","Produktionsarchitektur","MDM Studio (NEU)"],
+    st_cmp:[
+      ["Datenquellen","Real (SAP, COGNOS, etc.)","Mock (Demo) → Fabric-Anbindung"],
+      ["ETL / Data Lake","Synapse + ADLS","Client-side → Fabric Notebooks"],
+      ["Power BI","Dashboards (Ergebnis)","Simuliert + OData-Export"],
+      ["Matching-Logik","Unsichtbar / starr","Interaktiv + Erklärbar"],
+      ["Survivorship","Fest codiert","Visual konfigurierbar"],
+      ["Self-Service","Excel-Upload nur","Rule-Editor für Stewards"],
+      ["Echtzeit-Feedback","Batch (nächtlich)","Instant (&lt;100ms)"],
+      ["Transparenz","Nur Endergebnis","Source → Golden sichtbar"]],
+    st_layers_h:"Vier neue Layer",
+    st_layers:[
+      ["Transparency Layer","Zeigt, WIE Golden Records entstehen — nicht nur das Ergebnis"],
+      ["Self-Service Layer","Data Stewards steuern Matching und Survivorship selbst"],
+      ["Trust Layer","Explainable AI → CFOs verstehen und vertrauen den Daten"],
+      ["Speed Layer","Echtzeit-Feedback statt Batch-Prozesse für Rule-Tuning"]],
+    st_pitch:`Ihre Datenqualit\u00E4t ist nur so gut wie Ihre schlechteste Quelle. Wir geben Ihnen die Kontrolle zur\u00FCck \u2014 ohne IT-Abh\u00E4ngigkeit.`,
+    st_demo_h:"3-Minuten-Demo-Story",
+    st_demo:[
+      ["30s","Problem sichtbar","\"Alpine Sports\" hat 4 Duplikate. Revenue: SAP sagt CHF 2.3M, COGNOS sagt CHF 1.8M. Welche Zahl stimmt?"],
+      ["60s","Matching tunen","Slider: Confidence 65% → 85%. Sofort: 4 Records → 1 Golden Record. AI erklärt: 92% Name-Match, 100% PLZ."],
+      ["60s","Survivorship","Dropdown: Revenue → Trust SAP. Name → Trust BC. Golden Record aktualisiert sich live."],
+      ["30s","Ergebnis","42'891 Datensätze → 38'200 Golden Records. CHF 4.7M Revenue-Differenz gefunden und korrigiert."]],
+    st_stake_h:"Verkaufsargumente nach Stakeholder",
+    st_stake:[
+      ["CFO","3 Wochen → 3 Tage Konsolidierung|CHF 450K/J. Einsparung (3 FTE)|100% Audit-Ready mit Lineage|M&A Due Diligence in Minuten"],
+      ["Data Steward","Self-Service, keine IT-Tickets|Visual = kein SQL/Python|Sofort: Was passiert bei Rule-Änderung?|Vertrauen: WARUM sieht Golden Record so aus?"],
+      ["IT","Weniger Support-Tickets|Rules im UI statt Custom ETL|Azure-Native (Synapse/Data Lake)|Skalierbar: 5 → 50 ERPs ohne Rewrite"]],
+    st_roi_h:"ROI-Rechnung",
+    st_roi_th:["Kostenposition","Vorher","Nachher","Einsparung"],
+    st_roi:[
+      ["FTE Data Stewards","3 FTE (CHF 450K)","0.5 FTE","CHF 375K/J."],
+      ["Finance-Konsolidierung","3 Wochen","3 Tage","CHF 80K/J."],
+      ["Fehlerkosten (M&A, Reporting)","~CHF 200K","~CHF 20K","CHF 180K/J."],
+      ["IT-Support-Tickets","400h/J.","50h/J.","CHF 70K/J."],
+      ["<b>TOTAL</b>","","","<b>CHF 705K/J.</b>"]],
+    st_roi_foot:"Plattformkosten: CHF 120K/J. Lizenz + CHF 80K Implementation (einmalig). <b>Payback: 9 Monate.</b>",
+    st_usp_h:"Das Alleinstellungsmerkmal",
+    st_usp_old:["Black Box: IT konfiguriert, Business vertraut blind","Batch: Änderungen erst morgen sichtbar","Code: SQL/Python für jede Rule"],
+    st_usp_new:["Glass Box: Business sieht und steuert die Rules","Real-Time: \u00C4nderung \u2192 Ergebnis in &lt;100ms","No-Code: Slider + Dropdowns statt SQL"],
+    st_close:`Wenn ich Ihnen zeige, dass 15% Ihrer Kundenvertr\u00E4ge Duplikate mit falschen Revenue-Werten sind \u2014 und Sie das in 10 Minuten selbst finden und korrigieren k\u00F6nnten \u2014 w\u00E4re das interessant?`,
+    st_cta:["Demo buchen","2-Wochen-POC mit Ihren echten Daten","ROI-Garantie: Wenn keine CHF 200K+ Fehler gefunden → kostenlos"],
     mk_eye:"Abschnitt 4", mk_h:"Warum jetzt — und gegen wen.",
     mk_tim:[["Fabric-Adoption","2026–27","Mittelstandswelle","Fenster für vertikale Accelerators."],["Synapse-Migration","Erzwungen","Kaufmoment","Jede Migration ist eine Öffnung für MDM."],["CSRD / ESG","2025+","EU-Pflicht","Erzwingt Stammdaten-Konsolidierung."],["BC in DACH","Dominant","SMB / mid","Stabiles Schema · leichter zu produktisieren."]],
     mk_cl_h:"Wettbewerbslandschaft", mk_cl_th:["Wettbewerber","Stärke","Schwäche im Segment","Unser Winkel"],
@@ -209,10 +269,10 @@ const T = {
 // EN translations override DE keys
 T.en = Object.assign({}, T.de, {
   badge2:"DACH Mid-Market",
-  h1:`The missing MDM layer for<br><span class="accent">Microsoft Fabric.</span>`,
+  h1:`The missing MDM layer for<br><span class="grad">Microsoft Fabric.</span>`,
   lede:"Mid-market European groups run on 4–8 different ERPs and cannot produce a single global view of customers, products, or revenue. Fabric gives them the foundation — we deliver the Golden Record on top. Productised, German-language-native, GDPR / FADP-ready, deployed in months not years.",
   m:[["Buyer","CFO / CIO · CHF 100M–1B · 3–10 subsidiaries"],["References","Katadyn · EKZ"],["Stage","2 references live · v1.0 in 6–9 months"]],
-  tabs:["Overview","Problem","Product","Market","Proof","Economics","Roadmap","Risks & Verdict"],
+  tabs:["Overview","Problem","Product","MDM Studio","Market","Proof","Economics","Roadmap","Risks & Verdict"],
   ov_stat:[["Target Market","3 000","DACH groups"],["Implementation","CHF 80–200k","fixed price"],["Subscription","CHF 30–80k","per year"],["Target ARR · 24 mo","CHF 1.5–2.5M","15–20 logos"]],
   ov_gap_t:"The Gap", ov_gap_b:"Between <b>Fabric alone</b> (no MDM, no matching, no survivorship) and <b>Informatica / Reltio</b> (CHF 250k+/yr, enterprise teams) there is no credible mid-market product in DACH today. That gap is wide, persistent, and growing as Fabric adoption accelerates through 2026–27.",
   ov_w_t:"Our Wedge", ov_w_b:"A <b>packaged accelerator on Fabric</b> with DACH ERP connectors (Dynamics BC, Navision, Abacus, Gestimum, SAP B1), German-language master-data rules, Swiss FADP + EU GDPR defaults, and a customer-tunable rule UI. Runs inside the customer's tenant — no shared data.",
@@ -242,6 +302,64 @@ T.en = Object.assign({}, T.de, {
   pd_arch_h:"Architecture — runs inside the customer's Fabric tenant",
   pd_arch_l:["Sources","↓  Clarix Connectors · incremental sync · schema drift · retry","Bronze · raw landing","Silver · cleansed &nbsp;←&nbsp; Clarix MDM","Gold · Golden Records &nbsp;←&nbsp; Clarix Rules","Serving","Power BI · executive dashboards","Purview · lineage & audit","Cosmos / Search · optional"],
   pd_foot:"<b>Single-tenant by design.</b> Clarix never aggregates across customers. No shared lake, no shared models. This is what makes the offering acceptable to compliance-sensitive Swiss and German buyers.",
+  st_eye:"MDM Studio", st_h:"What our MDM Studio brings NEW.",
+  st_intro:"The existing architecture is built for <b>Reporting</b>. Our MDM Studio is built for <b>Data Quality Governance</b>. One shows data — the other <b>improves</b> data and turns the improvement process itself into a product.",
+  st_gap_h:"What the existing architecture CANNOT do",
+  st_gaps:[
+    ["No visual matching tuning","System Driven Import = rigidly configured ETL pipelines. When two records don't match → IT ticket required."],
+    ["No transparency on conflicts","Power BI shows only the result. When SAP vs. COGNOS vs. Salesforce data conflicts → black box, who wins."],
+    ["No self-service data quality","User Driven Import = upload Excel, AD controls access. No control over deduplication, matching or survivorship."],
+    ["Batch-oriented, no real-time","Nightly pipelines → changes only visible next day. No what-if scenario possible."]],
+  st_new_h:"Five new capabilities",
+  st_new:[
+    ["Interactive Probabilistic Matching","In the existing architecture matching is invisible and rigid. Our Studio makes it <b>transparent and configurable</b>.","🎯"],
+    ["Visual Survivorship Engine","Power BI shows only the end result. Our Studio shows <b>HOW</b> the Golden Record is formed and lets you adjust it.","🔀"],
+    ["No-Code Rule Editor","Democratises Data Quality. Finance no longer needs IT for every matching conflict.","🎛️"],
+    ["Real-Time Golden Record Preview","Trust through Transparency. CFOs see <b>WHY</b> the Golden Record looks the way it does — in real-time.","⚡"],
+    ["Explainable AI for Matching","Confidence scores + feature weights visually explained. No black-box results.","🧠"]],
+  st_cmp_h:"Feature comparison: Existing vs. MDM Studio",
+  st_cmp_th:["Feature","Production Architecture","MDM Studio (NEW)"],
+  st_cmp:[
+    ["Data sources","Real (SAP, COGNOS, etc.)","Mock (demo) → Fabric integration"],
+    ["ETL / Data Lake","Synapse + ADLS","Client-side → Fabric Notebooks"],
+    ["Power BI","Dashboards (result only)","Simulated + OData export"],
+    ["Matching logic","Invisible / rigid","Interactive + Explainable"],
+    ["Survivorship","Hard-coded","Visually configurable"],
+    ["Self-service","Excel upload only","Rule editor for stewards"],
+    ["Real-time feedback","Batch (nightly)","Instant (<100ms)"],
+    ["Transparency","End result only","Source → Golden visible"]],
+  st_layers_h:"Four new layers",
+  st_layers:[
+    ["Transparency Layer","Shows HOW Golden Records are created — not just the result"],
+    ["Self-Service Layer","Data Stewards control matching and survivorship themselves"],
+    ["Trust Layer","Explainable AI → CFOs understand and trust the data"],
+    ["Speed Layer","Real-time feedback instead of batch processes for rule tuning"]],
+  st_pitch:`Your data quality is only as good as your worst source. We give you back control \u2014 without IT dependency.`,
+  st_demo_h:"3-Minute Demo Story",
+  st_demo:[
+    ["30s","Problem visible","\"Alpine Sports\" has 4 duplicates. Revenue: SAP says CHF 2.3M, COGNOS says CHF 1.8M. Which number is right?"],
+    ["60s","Tune matching","Slider: Confidence 65% \u2192 85%. Instantly: 4 records become 1 Golden Record. AI explains: 92% name match, 100% postal code."],
+    ["60s","Survivorship","Dropdown: Revenue \u2192 Trust SAP. Name \u2192 Trust BC. Golden Record updates live."],
+    ["30s","Result","42,891 records \u2192 38,200 Golden Records. CHF 4.7M revenue discrepancy found and corrected."]],
+  st_stake_h:"Sales arguments by stakeholder",
+  st_stake:[
+    ["CFO","3 weeks \u2192 3 days consolidation|CHF 450K/yr savings (3 FTE)|100% audit-ready with lineage|M&A due diligence in minutes"],
+    ["Data Steward","Self-service, no IT tickets|Visual = no SQL/Python|Instant: what happens if I change Rule X?|Trust: WHY does the Golden Record look like this?"],
+    ["IT","Fewer support tickets|Rules in UI not custom ETL|Azure-native (Synapse/Data Lake)|Scalable: 5 \u2192 50 ERPs without rewrite"]],
+  st_roi_h:"ROI Calculation",
+  st_roi_th:["Cost item","Before","After","Savings"],
+  st_roi:[
+    ["FTE Data Stewards","3 FTE (CHF 450K)","0.5 FTE","CHF 375K/yr"],
+    ["Finance consolidation","3 weeks","3 days","CHF 80K/yr"],
+    ["Error costs (M&A, reporting)","~CHF 200K","~CHF 20K","CHF 180K/yr"],
+    ["IT support tickets","400h/yr","50h/yr","CHF 70K/yr"],
+    ["<b>TOTAL</b>","","","<b>CHF 705K/yr</b>"]],
+  st_roi_foot:"Platform costs: CHF 120K/yr licence + CHF 80K implementation (one-off). <b>Payback: 9 months.</b>",
+  st_usp_h:"The differentiator",
+  st_usp_old:["Black Box: IT configures, business trusts blindly","Batch: changes visible tomorrow","Code: SQL/Python for every rule"],
+  st_usp_new:["Glass Box: business sees and controls rules","Real-Time: change \u2192 result in &lt;100ms","No-Code: sliders + dropdowns instead of SQL"],
+  st_close:`If I could show you that 15% of your customer contracts are duplicates with incorrect revenue values \u2014 and you could find and fix that yourself in 10 minutes \u2014 would that be interesting?`,
+  st_cta:["Book a demo","2-week POC with your real data","ROI guarantee: if no CHF 200K+ errors found, it is free"],
   mk_eye:"Section 4", mk_h:"Why now, and against whom.",
   mk_tim:[["Fabric Adoption","2026–27","mid-market wave","Window for vertical accelerators."],["Synapse Migration","Forced","buying moment","Every migration is an opening for MDM."],["CSRD / ESG","2025+","EU mandate","Forces master data consolidation."],["BC in DACH","Dominant","SMB / mid","Stable schema · easier to productise."]],
   mk_cl_h:"Competitive landscape", mk_cl_th:["Competitor","Strength","Weakness in segment","Our angle"],
@@ -292,148 +410,229 @@ T.en = Object.assign({}, T.de, {
 // ============ RENDER ============
 const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
-const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let lang = 'de';
+const SECTIONS = 9;
 
 function render(){
   const t = T[lang];
   document.documentElement.lang = lang;
   const html = `
-  <header class="hero">
-    <div class="badges">
-      <span class="hbadge accent">Fabric MDM Accelerator</span>
-      <span class="hbadge warm">${t.badge2}</span>
-      <span class="hbadge">v0.1 · 2026</span>
+  <!-- HERO -->
+  <section class="hero-section" id="s0">
+    <div class="hero-inner">
+      <div class="badges">
+        <span class="pill accent">Fabric MDM Accelerator</span>
+        <span class="pill warm">${t.badge2}</span>
+        <span class="pill">v0.1 · 2026</span>
+      </div>
+      <h1>${t.h1}</h1>
+      <p class="subtitle">${t.lede}</p>
+      <div class="hero-stats">
+        ${t.ov_stat.map(([k,v,vs])=>`<div class="hero-stat"><div class="val">${v}</div><div class="lab">${k} · ${vs}</div></div>`).join('')}
+      </div>
     </div>
-    <h1>${t.h1}</h1>
-    <p class="lede">${t.lede}</p>
-    <div class="meta">${t.m.map(([k,v])=>`<span><b>${k}</b> ${v}</span>`).join('')}</div>
-  </header>
-
-  <nav class="tabs">${t.tabs.map((x,i)=>`<button class="tab${i===0?' active':''}" data-v="${i}"><span class="n">${i+1}</span>${x}</button>`).join('')}</nav>
-
-  <section class="view active" data-v="0">
-    <div class="kbar">${t.ov_stat.map(([k,v,vs])=>`<div class="bigstat in"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="accentbar"></div></div>`).join('')}</div>
-    <div class="twocol">
-      <div class="card"><h3>${t.ov_gap_t}</h3><p class="note">${t.ov_gap_b}</p></div>
-      <div class="card"><h3>${t.ov_w_t}</h3><p class="note">${t.ov_w_b}</p></div>
-    </div>
-    <div class="callout"><span class="lab">${t.ov_th_l}</span>${t.ov_th_b}</div>
   </section>
 
-  <section class="view" data-v="1">
-    <div class="section-head"><span class="eyebrow">${t.pr_eye}</span><h2>${t.pr_h}</h2></div>
-    <p class="note" style="margin-bottom:20px">${t.pr_intro}</p>
-    <table><thead><tr>${t.pr_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.pr_rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <h3 style="margin-top:36px">${t.pr_is_h}</h3>
-    <div class="istsoll" style="margin-top:10px">
-      <div class="col bad"><h4>${t.pr_ist_h}</h4>${t.pr_ist.map(x=>`<p>${x}</p>`).join('')}</div>
-      <div class="col good"><h4>${t.pr_soll_h}</h4>${t.pr_soll.map(x=>`<p>${x}</p>`).join('')}</div>
+  <!-- PROBLEM -->
+  <section id="s1" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.pr_eye}</span>
+      <h2>${t.pr_h}</h2>
+      <p class="subtitle" style="margin-top:8px;margin-bottom:32px">${t.pr_intro}</p>
+      <table><thead><tr>${t.pr_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.pr_rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="compare" style="margin-top:32px">
+        <div class="compare-col bad"><h4>${t.pr_ist_h}</h4><ul>${t.pr_ist.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="compare-col good"><h4>${t.pr_soll_h}</h4><ul>${t.pr_soll.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+      <div class="quote-block"><q>${t.pr_q}</q><cite>${t.pr_qw}</cite></div>
     </div>
-    <div class="quote">${t.pr_q}<span class="who">${t.pr_qw}</span></div>
   </section>
 
-  <section class="view" data-v="2">
-    <div class="section-head"><span class="eyebrow">${t.pd_eye}</span><h2>${t.pd_h}</h2></div>
-    <p class="note" style="margin-bottom:20px">${t.pd_intro}</p>
-    <div class="grid g2">${t.pd_comp.map(([h,b],i)=>`<div class="card"><span class="pill accent">${i+1}</span><h3 style="margin-top:12px">${h}</h3><p class="note">${b}</p></div>`).join('')}</div>
-    <h3 style="margin-top:38px">${t.pd_pipe_h}</h3>
-    <div class="pipeline"><div id="pipeline-svg"></div><p class="note" style="margin-top:10px;text-align:center">${t.pd_pipe_cap}</p></div>
-    <h3 style="margin-top:38px">${t.pd_arch_h}</h3>
-    <div class="arch" style="margin-top:12px">
-      <div class="layer"><div class="label">${t.pd_arch_l[0]}</div><div class="chips"><span class="chip">Dynamics BC</span><span class="chip">Navision 2015/16/18</span><span class="chip">Abacus</span><span class="chip">Gestimum</span><span class="chip">SAP B1</span><span class="chip">Dynamics Sales</span><span class="chip">OData / REST / CSV</span></div></div>
+  <!-- PRODUCT -->
+  <section id="s2">
+    <span class="section-label">${t.pd_eye}</span>
+    <h2>${t.pd_h}</h2>
+    <p class="subtitle" style="margin-bottom:32px">${t.pd_intro}</p>
+    <div class="grid g2">${t.pd_comp.map(([h,b],i)=>{
+      const icons = ['🔌','⚙️','🇨🇭','🎛️'];
+      return `<div class="card"><div class="icon">${icons[i]}</div><h3>${h}</h3><p class="note">${b}</p></div>`;
+    }).join('')}</div>
+    <h3 style="margin-top:40px">${t.pd_pipe_h}</h3>
+    <div class="pipeline"><div id="pipeline-svg"></div><p class="note" style="text-align:center;margin-top:10px">${t.pd_pipe_cap}</p></div>
+    <h3 style="margin-top:40px">${t.pd_arch_h}</h3>
+    <div class="arch">
+      <div class="layer"><div class="label">${t.pd_arch_l[0]}</div><div class="chips"><span class="chip">Dynamics BC</span><span class="chip">Navision</span><span class="chip">Abacus</span><span class="chip">Gestimum</span><span class="chip">SAP B1</span><span class="chip">OData / REST</span></div></div>
       <div class="flowarrow">${t.pd_arch_l[1]}</div>
       <div class="layer hub"><div class="label">Microsoft Fabric (OneLake)</div><div class="chips"><span class="chip">${t.pd_arch_l[2]}</span><span class="chip hub">${t.pd_arch_l[3]}</span><span class="chip hub">${t.pd_arch_l[4]}</span></div></div>
       <div class="flowarrow">↓</div>
       <div class="layer"><div class="label">${t.pd_arch_l[5]}</div><div class="chips"><span class="chip warm">${t.pd_arch_l[6]}</span><span class="chip warm">${t.pd_arch_l[7]}</span><span class="chip">${t.pd_arch_l[8]}</span></div></div>
     </div>
-    <p class="note" style="margin-top:14px">${t.pd_foot}</p>
+    <p class="note" style="margin-top:16px">${t.pd_foot}</p>
   </section>
 
-  <section class="view" data-v="3">
-    <div class="section-head"><span class="eyebrow">${t.mk_eye}</span><h2>${t.mk_h}</h2></div>
-    <div class="grid g4" style="margin-top:14px">${t.mk_tim.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
-    <h3 style="margin-top:36px">${t.mk_cl_h}</h3>
-    <table style="margin-top:8px"><thead><tr>${t.mk_cl_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.mk_cl.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <h3 style="margin-top:36px">${t.mk_rd_h}</h3>
-    <div class="radar-wrap"><div id="radar"></div><div><p class="note">${t.mk_rd_b}</p><div class="legend">
-      <span><span class="dot" style="background:#1158a8"></span>${t.mk_rd_leg[0]}</span>
-      <span><span class="dot" style="background:#d85a30"></span>${t.mk_rd_leg[1]}</span>
-      <span><span class="dot" style="background:#a8a39a"></span>${t.mk_rd_leg[2]}</span>
-      <span><span class="dot" style="background:#149469"></span>${t.mk_rd_leg[3]}</span>
-    </div></div></div>
-    <h3 style="margin-top:36px">${t.mk_mo_h}</h3>
-    <div class="grid g2" style="margin-top:8px">${t.mk_mo.map(([p,h,b])=>`<div class="card"><span class="pill warm">${p}</span><h3 style="margin-top:10px">${h}</h3><p class="note">${b}</p></div>`).join('')}</div>
+  <!-- MDM STUDIO — NEW vs. EXISTING -->
+  <section id="s3" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.st_eye}</span>
+      <h2>${t.st_h}</h2>
+      <p class="subtitle" style="margin-top:8px;margin-bottom:32px">${t.st_intro}</p>
+
+      <h3 style="margin-top:0">${t.st_gap_h}</h3>
+      <div class="grid g2" style="margin-top:16px">${t.st_gaps.map(([h,b])=>`<div class="card" style="border-top:3px solid #dc2626"><h3 style="color:#dc2626">❌ ${h}</h3><p class="note">${b}</p></div>`).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_new_h}</h3>
+      <div class="grid g2" style="margin-top:16px">${t.st_new.map(([h,b,icon])=>`<div class="card" style="border-top:3px solid var(--ok)"><div class="icon">${icon}</div><h3>${h}</h3><p class="note">${b}</p></div>`).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_cmp_h}</h3>
+      <table style="margin-top:12px"><thead><tr>${t.st_cmp_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.st_cmp.map(([f,old_,new_])=>`<tr><td><b>${f}</b></td><td>${old_}</td><td style="color:var(--ok);font-weight:600">${new_}</td></tr>`).join('')}</tbody></table>
+
+      <h3 style="margin-top:48px">${t.st_layers_h}</h3>
+      <div class="grid g2" style="margin-top:16px">${t.st_layers.map(([h,b],i)=>{
+        const colors = ['var(--accent)','var(--ok)','var(--warn)','var(--warm)'];
+        return `<div class="moat"><div class="moat-num" style="background:${colors[i]}20;color:${colors[i]}">${i+1}</div><div><h3>${h}</h3><p class="note">${b}</p></div></div>`;
+      }).join('')}</div>
+
+      <div class="quote-block" style="margin-top:48px;border-left-color:var(--warm)">
+        <q style="font-size:20px">${t.st_pitch}</q>
+      </div>
+
+      <h3 style="margin-top:48px">${t.st_demo_h}</h3>
+      <div class="timeline" style="margin-top:16px">${t.st_demo.map(([time,title,desc])=>`<div class="tstep"><div class="num" style="font-size:12px;width:44px;height:44px">${time}</div><div class="b"><b>${title}</b><br><span style="color:var(--muted)">${desc}</span></div></div>`).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_stake_h}</h3>
+      <div class="grid g3" style="margin-top:16px">${t.st_stake.map(([role,items])=>{
+        const icons = {CFO:'💼','Data Steward':'🔧',IT:'🖥️'};
+        return `<div class="card"><div class="icon">${icons[role]||'📋'}</div><h3>${role}</h3><ul style="list-style:none;padding:0;margin-top:12px">${items.split('|').map(x=>`<li style="margin:8px 0;font-size:13px;color:var(--muted);line-height:1.5;display:flex;gap:6px;align-items:flex-start"><span style="color:var(--ok);flex-shrink:0">✓</span>${x}</li>`).join('')}</ul></div>`;
+      }).join('')}</div>
+
+      <h3 style="margin-top:48px">${t.st_roi_h}</h3>
+      <table style="margin-top:12px"><thead><tr>${t.st_roi_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.st_roi.map(r=>`<tr>${r.map((c,i)=>`<td${i===3?' style="color:var(--ok);font-weight:700"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="callout" style="margin-top:16px"><span class="lab">ROI</span><p class="note">${t.st_roi_foot}</p></div>
+
+      <h3 style="margin-top:48px">${t.st_usp_h}</h3>
+      <div class="compare" style="margin-top:16px">
+        <div class="compare-col bad"><h4>Andere MDM-Tools</h4><ul>${t.st_usp_old.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="compare-col good"><h4>MDM Studio</h4><ul>${t.st_usp_new.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+
+      <div class="verdict-box" style="margin-top:48px">
+        <q style="font-family:'Playfair Display',serif;font-size:20px;line-height:1.4;display:block;color:#fff;position:relative">${t.st_close}</q>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;position:relative">${t.st_cta.map(x=>`<span class="pill" style="background:rgba(255,255,255,.15);color:#fff;font-size:13px;padding:8px 16px">${x}</span>`).join('')}</div>
+      </div>
+    </div>
   </section>
 
-  <section class="view" data-v="4">
-    <div class="section-head"><span class="eyebrow">${t.pf_eye}</span><h2>${t.pf_h}</h2></div>
-    <div class="grid g2" style="margin-top:14px">
+  <!-- MARKET -->
+  <section id="s4" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.mk_eye}</span>
+      <h2>${t.mk_h}</h2>
+      <div class="grid g4" style="margin-top:24px">${t.mk_tim.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
+      <h3 style="margin-top:40px">${t.mk_cl_h}</h3>
+      <table style="margin-top:12px"><thead><tr>${t.mk_cl_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.mk_cl.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <h3 style="margin-top:40px">${t.mk_rd_h}</h3>
+      <div class="radar-wrap"><div id="radar"></div><div><p class="note">${t.mk_rd_b}</p><div class="legend">
+        <span><span class="dot" style="background:#2563eb"></span>${t.mk_rd_leg[0]}</span>
+        <span><span class="dot" style="background:#ea580c"></span>${t.mk_rd_leg[1]}</span>
+        <span><span class="dot" style="background:#9ca3af"></span>${t.mk_rd_leg[2]}</span>
+        <span><span class="dot" style="background:#059669"></span>${t.mk_rd_leg[3]}</span>
+      </div></div></div>
+      <h3 style="margin-top:40px">${t.mk_mo_h}</h3>
+      <div class="grid g2" style="margin-top:12px">${t.mk_mo.map(([p,h,b])=>`<div class="moat"><div class="moat-num">${p.replace('Moat ','')}</div><div><h3>${h}</h3><p class="note">${b}</p></div></div>`).join('')}</div>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section id="s5" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+    <span class="section-label">${t.pf_eye}</span>
+    <h2>${t.pf_h}</h2>
+    <div class="grid g2" style="margin-top:24px">
       <div class="card"><span class="pill ok">${t.pf_kt_p}</span><h3 style="margin-top:12px">Katadyn Group</h3><p class="note">${t.pf_kt_b}</p><div class="chips" style="margin-top:14px"><span class="chip">Dynamics BC × 3</span><span class="chip">Navision × 2</span><span class="chip">Abacus</span><span class="chip">Gestimum</span></div></div>
       <div class="card"><span class="pill ok">${t.pf_ek_p}</span><h3 style="margin-top:12px">EKZ — Elektrizitätswerke Kt. Zürich</h3><p class="note">${t.pf_ek_b}</p><div class="chips" style="margin-top:14px"><span class="chip">SAP IS-U</span><span class="chip">GIS</span><span class="chip">Billing</span><span class="chip">SAP Fiori</span></div></div>
     </div>
-    <h3 style="margin-top:36px">${t.pf_kpi_h}</h3>
-    <div class="grid g3" style="margin-top:8px">${t.pf_kpi.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
-    <p class="note" style="margin-top:14px">${t.pf_foot}</p>
-  </section>
-
-  <section class="view" data-v="5">
-    <div class="section-head"><span class="eyebrow">${t.ec_eye}</span><h2>${t.ec_h}</h2></div>
-    <div class="grid g3" style="margin-top:14px">${t.ec_pr.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
-    <h3 style="margin-top:36px">${t.ec_tr_h}</h3>
-    <div id="trajectory" style="margin-top:10px"></div>
-    <div class="legend">
-      <span><span class="dot" style="background:#1158a8"></span>${t.ec_tr_l[0]}</span>
-      <span><span class="dot" style="background:#d85a30"></span>${t.ec_tr_l[1]}</span>
-      <span><span class="dot" style="background:#149469"></span>${t.ec_tr_l[2]}</span>
-    </div>
-    <div class="twocol" style="margin-top:32px">
-      <div class="card"><h3>${t.ec_ue_h}</h3><ul class="clean">${t.ec_ue.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-      <div class="card"><h3>${t.ec_gtm_h}</h3><ul class="clean">${t.ec_gtm.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <h3 style="margin-top:40px">${t.pf_kpi_h}</h3>
+    <div class="grid g3" style="margin-top:12px">${t.pf_kpi.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
+    <p class="note" style="margin-top:16px">${t.pf_foot}</p>
     </div>
   </section>
 
-  <section class="view" data-v="6">
-    <div class="section-head"><span class="eyebrow">${t.rm_eye}</span><h2>${t.rm_h}</h2></div>
-    <p class="note">${t.rm_intro}</p>
-    <div class="grid" style="margin-top:20px">${t.rm_gap.map(([h,d,eff],i)=>`<div class="gap-item"><div class="no">${i+1}</div><div><div class="t">${h}</div><div class="d">${d}</div></div><div class="eff">${eff}</div></div>`).join('')}</div>
-    <h3 style="margin-top:38px">${t.rm_t_h}</h3>
-    <div class="timeline">${t.rm_t.map(([h,b])=>`<div class="tstep"><div class="h">${h}</div><div class="b">${b}</div></div>`).join('')}</div>
-  </section>
-
-  <section class="view" data-v="7">
-    <div class="section-head"><span class="eyebrow">${t.rk_eye}</span><h2>${t.rk_h}</h2></div>
-    <table style="margin-top:10px"><thead><tr>${t.rk_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rk.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <div class="verdict">
-      <span class="pill">${t.rk_v_p}</span>
-      <h2>${t.rk_v_h}</h2>
-      <p>${t.rk_v_b1}</p>
-      <p style="margin-top:10px">${t.rk_v_b2}</p>
+  <!-- ECONOMICS -->
+  <section id="s6" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.ec_eye}</span>
+      <h2>${t.ec_h}</h2>
+      <div class="grid g3" style="margin-top:24px">${t.ec_pr.map(([k,v,vs,d])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}<small>${vs}</small></div><div class="desc">${d}</div></div>`).join('')}</div>
+      <h3 style="margin-top:40px">${t.ec_tr_h}</h3>
+      <div id="trajectory" style="margin-top:12px"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#2563eb"></span>${t.ec_tr_l[0]}</span>
+        <span><span class="dot" style="background:#ea580c"></span>${t.ec_tr_l[1]}</span>
+        <span><span class="dot" style="background:#059669"></span>${t.ec_tr_l[2]}</span>
+      </div>
+      <div class="grid g2" style="margin-top:32px">
+        <div class="card"><h3>${t.ec_ue_h}</h3><ul style="list-style:none;padding:0;margin-top:12px">${t.ec_ue.map(x=>`<li style="margin:8px 0;font-size:14px;color:var(--muted);line-height:1.5">${x}</li>`).join('')}</ul></div>
+        <div class="card"><h3>${t.ec_gtm_h}</h3><ul style="list-style:none;padding:0;margin-top:12px">${t.ec_gtm.map(x=>`<li style="margin:8px 0;font-size:14px;color:var(--muted);line-height:1.5">${x}</li>`).join('')}</ul></div>
+      </div>
     </div>
   </section>
 
-  <footer><span class="stamp">ClarixDataEngine · Pitch v0.1</span><span>${t.ftr}</span></footer>
+  <!-- ROADMAP -->
+  <section id="s7">
+    <span class="section-label">${t.rm_eye}</span>
+    <h2>${t.rm_h}</h2>
+    <p class="note" style="margin-bottom:24px">${t.rm_intro}</p>
+    <div style="display:grid;gap:10px">${t.rm_gap.map(([h,d,eff],i)=>`<div class="gap-item"><div class="no">${i+1}</div><div><div class="t">${h}</div><div class="d">${d}</div></div><div class="eff">${eff}</div></div>`).join('')}</div>
+    <h3 style="margin-top:40px">${t.rm_t_h}</h3>
+    <div class="timeline">${t.rm_t.map(([h,b])=>`<div class="tstep"><div class="num">${h}</div><div class="b">${b}</div></div>`).join('')}</div>
+  </section>
+
+  <!-- RISKS & VERDICT -->
+  <section id="s8" class="alt-bg" style="padding-top:80px;padding-bottom:80px">
+    <div style="max-width:1080px;margin:0 auto;padding:0 24px">
+      <span class="section-label">${t.rk_eye}</span>
+      <h2>${t.rk_h}</h2>
+      <table style="margin-top:16px"><thead><tr>${t.rk_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rk.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="verdict-box">
+        <span class="pill" style="background:rgba(255,255,255,.15);color:#fff">${t.rk_v_p}</span>
+        <h2 style="margin-top:16px">${t.rk_v_h}</h2>
+        <p style="margin-top:12px">${t.rk_v_b1}</p>
+        <p style="margin-top:10px">${t.rk_v_b2}</p>
+      </div>
+    </div>
+  </section>
+
+  <footer><span style="font-weight:600;color:var(--ink)">ClarixDataEngine · Pitch v0.1</span><span>${t.ftr}</span></footer>
   `;
   $('#app').innerHTML = html;
-  wireTabs();
-  drawRadar();
-  drawTrajectory();
-  drawPipeline();
+  buildSidenav();
+  setTimeout(()=>{drawRadar();drawTrajectory();drawPipeline();},100);
 }
 
-function wireTabs(){
-  $$('.tab').forEach(t => t.addEventListener('click', () => {
-    const v = t.dataset.v;
-    $$('.tab').forEach(x=>x.classList.remove('active'));
-    $$('.view').forEach(x=>x.classList.remove('active'));
-    t.classList.add('active');
-    $(`.view[data-v="${v}"]`).classList.add('active');
-    if (v==='2') setTimeout(drawPipeline, 50);
-    if (v==='3') setTimeout(drawRadar, 50);
-    if (v==='5') setTimeout(drawTrajectory, 50);
-    window.scrollTo({top:$('.tabs').offsetTop-4, behavior:'smooth'});
-  }));
+function buildSidenav(){
+  const nav = $('#topnav');
+  if(!nav) return;
+  const t = T[lang].tabs;
+  nav.innerHTML = Array.from({length:SECTIONS},(_,i)=>
+    `<a href="#s${i}" data-s="${i}">
+       <span class="num">${i+1}</span>
+       <span class="txt">${t[i]}</span>
+     </a>`
+  ).join('');
+  updateSidenav();
 }
+
+function updateSidenav(){
+  const tops = Array.from({length:SECTIONS},(_,i)=>{
+    const el = $(`#s${i}`);
+    return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+  });
+  const scrollY = window.scrollY + window.innerHeight/3;
+  let active = 0;
+  tops.forEach((t,i)=>{ if(scrollY >= t) active = i; });
+  $$('.topnav a').forEach((a,i)=>a.classList.toggle('active', i===active));
+}
+window.addEventListener('scroll', updateSidenav, {passive:true});
 
 // ============ RADAR ============
 function drawRadar(){
@@ -441,10 +640,10 @@ function drawRadar(){
   const axes = T[lang].mk_rd_axes;
   const leg = T[lang].mk_rd_leg;
   const data = [
-    { name:leg[0], color:'#1158a8', values:[4,5,5,5,3,5] },
-    { name:leg[1], color:'#d85a30', values:[1,2,2,4,5,2] },
-    { name:leg[2], color:'#a8a39a', values:[5,4,2,3,4,5] },
-    { name:leg[3], color:'#149469', values:[2,1,3,4,5,3] }
+    { name:leg[0], color:'#2563eb', values:[4,5,5,5,3,5] },
+    { name:leg[1], color:'#ea580c', values:[1,2,2,4,5,2] },
+    { name:leg[2], color:'#9ca3af', values:[5,4,2,3,4,5] },
+    { name:leg[3], color:'#059669', values:[2,1,3,4,5,3] }
   ];
   const W=360,H=360,cx=W/2,cy=H/2,R=128;
   const svg = d3.select(root).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('class','chart');
@@ -452,14 +651,14 @@ function drawRadar(){
   for(let r=1;r<=5;r++){
     svg.append('polygon')
       .attr('points', d3.range(N).map(i=>[cx+Math.cos(ang(i))*R*r/5, cy+Math.sin(ang(i))*R*r/5].join(',')).join(' '))
-      .attr('fill','none').attr('stroke','#e4dfd2').attr('stroke-width', r===5?1.2:0.6);
+      .attr('fill','none').attr('stroke','#e5e7eb').attr('stroke-width', r===5?1.2:0.6);
   }
   axes.forEach((a,i)=>{
     const x=cx+Math.cos(ang(i))*R, y=cy+Math.sin(ang(i))*R;
-    svg.append('line').attr('x1',cx).attr('y1',cy).attr('x2',x).attr('y2',y).attr('stroke','#e4dfd2');
+    svg.append('line').attr('x1',cx).attr('y1',cy).attr('x2',x).attr('y2',y).attr('stroke','#e5e7eb');
     const lx=cx+Math.cos(ang(i))*(R+20), ly=cy+Math.sin(ang(i))*(R+20);
     svg.append('text').attr('x',lx).attr('y',ly).attr('text-anchor','middle').attr('dominant-baseline','middle')
-      .attr('font-size','11.5').attr('font-family','Hanken Grotesk').attr('fill','#5e5e5e').text(a);
+      .attr('font-size','11.5').attr('font-family','Inter').attr('fill','#6b7280').text(a);
   });
   data.forEach((d,idx)=>{
     const pts = d.values.map((v,i)=>[cx+Math.cos(ang(i))*R*v/5, cy+Math.sin(ang(i))*R*v/5]);
@@ -484,22 +683,22 @@ function drawTrajectory(){
   const x=d3.scaleLinear().domain([0,24]).range([m.l,W-m.r]);
   const yL=d3.scaleLinear().domain([0,20]).range([H-m.b,m.t]);
   const yA=d3.scaleLinear().domain([0,2.5]).range([H-m.b,m.t]);
-  d3.range(0,21,5).forEach(t=>svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',yL(t)).attr('y2',yL(t)).attr('stroke','#e4dfd2').attr('stroke-dasharray','2 3'));
-  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',H-m.b).attr('y2',H-m.b).attr('stroke','#a8a39a');
+  d3.range(0,21,5).forEach(t=>svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',yL(t)).attr('y2',yL(t)).attr('stroke','#e5e7eb').attr('stroke-dasharray','2 3'));
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',H-m.b).attr('y2',H-m.b).attr('stroke','#9ca3af');
   [0,6,12,18,24].forEach(t=>svg.append('text').attr('x',x(t)).attr('y',H-m.b+18).attr('text-anchor','middle').attr('font-size','11').attr('fill','#5e5e5e').text('M'+t));
   [0,5,10,15,20].forEach(v=>svg.append('text').attr('x',m.l-8).attr('y',yL(v)+3).attr('text-anchor','end').attr('font-size','11').attr('fill','#5e5e5e').text(v));
   [0,.5,1,1.5,2,2.5].forEach(v=>svg.append('text').attr('x',W-m.r+8).attr('y',yA(v)+3).attr('text-anchor','start').attr('font-size','11').attr('fill','#5e5e5e').text(v.toFixed(1)+'M'));
   const lineL=d3.line().x((_,i)=>x(months[i])).y(d=>yL(d)).curve(d3.curveMonotoneX);
   const lineA=d3.line().x((_,i)=>x(months[i])).y(d=>yA(d)).curve(d3.curveMonotoneX);
   const areaA=d3.area().x((_,i)=>x(months[i])).y0(H-m.b).y1(d=>yA(d)).curve(d3.curveMonotoneX);
-  svg.append('path').datum(arr).attr('d',areaA).attr('fill','#d85a30').attr('fill-opacity',.10);
-  const pa=svg.append('path').datum(arr).attr('d',lineA).attr('fill','none').attr('stroke','#d85a30').attr('stroke-width',2.2);
-  const pl=svg.append('path').datum(logos).attr('d',lineL).attr('fill','none').attr('stroke','#1158a8').attr('stroke-width',2.2);
+  svg.append('path').datum(arr).attr('d',areaA).attr('fill','#ea580c').attr('fill-opacity',.10);
+  const pa=svg.append('path').datum(arr).attr('d',lineA).attr('fill','none').attr('stroke','#ea580c').attr('stroke-width',2.2);
+  const pl=svg.append('path').datum(logos).attr('d',lineL).attr('fill','none').attr('stroke','#2563eb').attr('stroke-width',2.2);
   const lineS=d3.line().x((_,i)=>x(months[i])).y(d=>yL(d*20)).curve(d3.curveMonotoneX);
-  const ps=svg.append('path').datum(sub).attr('d',lineS).attr('fill','none').attr('stroke','#149469').attr('stroke-width',1.8).attr('stroke-dasharray','4 3');
+  const ps=svg.append('path').datum(sub).attr('d',lineS).attr('fill','none').attr('stroke','#059669').attr('stroke-width',1.8).attr('stroke-dasharray','4 3');
   [pl,pa,ps].forEach(p=>{const L=p.node().getTotalLength();p.attr('stroke-dasharray',L+' '+L).attr('stroke-dashoffset',L).transition().duration(1400).attr('stroke-dashoffset',0)});
-  svg.append('text').attr('x',x(24)+6).attr('y',yL(17)).attr('font-size','12').attr('font-weight','600').attr('fill','#1158a8').text('17 ' + (lang==='de'?'Logos':'logos')).attr('opacity',0).transition().delay(1400).duration(300).attr('opacity',1);
-  svg.append('text').attr('x',x(24)-100).attr('y',yA(2.30)-8).attr('font-size','12').attr('font-weight','600').attr('fill','#d85a30').text('CHF 2.3M ARR').attr('opacity',0).transition().delay(1400).duration(300).attr('opacity',1);
+  svg.append('text').attr('x',x(24)+6).attr('y',yL(17)).attr('font-size','12').attr('font-weight','600').attr('fill','#2563eb').text('17 ' + (lang==='de'?'Logos':'logos')).attr('opacity',0).transition().delay(1400).duration(300).attr('opacity',1);
+  svg.append('text').attr('x',x(24)-100).attr('y',yA(2.30)-8).attr('font-size','12').attr('font-weight','600').attr('fill','#ea580c').text('CHF 2.3M ARR').attr('opacity',0).transition().delay(1400).duration(300).attr('opacity',1);
 }
 
 // ============ PIPELINE ANIMATION ============
@@ -512,7 +711,7 @@ function drawPipeline(){
   const labels = lang==='de'
     ? ['Dynamics BC: „Müller AG, Zürich"','Navision: „Mueller A.G., Zurich"','Abacus: „MÜLLER AG, Zch"']
     : ['Dynamics BC: "Müller AG, Zürich"','Navision: "Mueller A.G., Zurich"','Abacus: "MÜLLER AG, Zch"'];
-  const colors = ['#d85a30','#c98a2b','#149469'];
+  const colors = ['#ea580c','#d97706','#059669'];
   // mid match box
   const midX = 460, midY = 120;
   // golden record
@@ -523,23 +722,23 @@ function drawPipeline(){
   // source nodes
   srcY.forEach((y,i)=>{
     svg.append('rect').attr('x',srcX[i]-110).attr('y',y-22).attr('width',230).attr('height',44).attr('rx',8).attr('fill','#fff').attr('stroke',colors[i]).attr('stroke-width',1.5);
-    svg.append('text').attr('x',srcX[i]).attr('y',y+5).attr('text-anchor','middle').attr('font-size','12.5').attr('font-family','Hanken Grotesk').attr('fill','#0c0e12').text(labels[i]);
+    svg.append('text').attr('x',srcX[i]).attr('y',y+5).attr('text-anchor','middle').attr('font-size','12.5').attr('font-family','Inter').attr('fill','#334155').text(labels[i]);
     svg.append('line').attr('x1',srcX[i]+115).attr('y1',y).attr('x2',midX-110).attr('y2',midY).attr('stroke','#a8a39a').attr('stroke-dasharray','3 4').attr('marker-end','url(#arr)');
   });
   // MDM box
-  svg.append('rect').attr('x',midX-110).attr('y',midY-44).attr('width',220).attr('height',88).attr('rx',12).attr('fill','#e6effa').attr('stroke','#1158a8').attr('stroke-width',2);
-  svg.append('text').attr('x',midX).attr('y',midY-12).attr('text-anchor','middle').attr('font-family','Fraunces').attr('font-size','15').attr('font-weight','600').attr('fill','#0a3f7a').text('Clarix MDM');
-  svg.append('text').attr('x',midX).attr('y',midY+10).attr('text-anchor','middle').attr('font-size','11.5').attr('fill','#0a3f7a').text(lang==='de'?'Matching + Survivorship':'Matching + Survivorship');
+  svg.append('rect').attr('x',midX-110).attr('y',midY-44).attr('width',220).attr('height',88).attr('rx',12).attr('fill','#eff6ff').attr('stroke','#2563eb').attr('stroke-width',2);
+  svg.append('text').attr('x',midX).attr('y',midY-12).attr('text-anchor','middle').attr('font-family','Playfair Display').attr('font-size','15').attr('font-weight','600').attr('fill','#1e40af').text('Clarix MDM');
+  svg.append('text').attr('x',midX).attr('y',midY+10).attr('text-anchor','middle').attr('font-size','11.5').attr('fill','#1e40af').text(lang==='de'?'Matching + Survivorship':'Matching + Survivorship');
   svg.append('text').attr('x',midX).attr('y',midY+28).attr('text-anchor','middle').attr('font-size','10.5').attr('fill','#5e5e5e').text(lang==='de'?'Confidence 96%':'Confidence 96%');
   // arrow to golden
-  svg.append('line').attr('x1',midX+110).attr('y1',midY).attr('x2',gx-78).attr('y2',gy).attr('stroke','#1158a8').attr('stroke-width',2).attr('marker-end','url(#arr)');
+  svg.append('line').attr('x1',midX+110).attr('y1',midY).attr('x2',gx-78).attr('y2',gy).attr('stroke','#2563eb').attr('stroke-width',2).attr('marker-end','url(#arr)');
   // Golden Record
   svg.append('rect').attr('x',gx-78).attr('y',gy-44).attr('width',156).attr('height',88).attr('rx',12).attr('fill','url(#goldgrad)').attr('stroke','#c69b3a').attr('stroke-width',2);
   const g = defs.append('linearGradient').attr('id','goldgrad').attr('x1','0').attr('x2','1');
   g.append('stop').attr('offset','0%').attr('stop-color','#fff6dc');
   g.append('stop').attr('offset','100%').attr('stop-color','#f6e4a4');
-  svg.append('text').attr('x',gx).attr('y',gy-10).attr('text-anchor','middle').attr('font-family','Fraunces').attr('font-size','14').attr('font-weight','600').attr('fill','#6b4d12').text('Golden Record');
-  svg.append('text').attr('x',gx).attr('y',gy+10).attr('text-anchor','middle').attr('font-size','12').attr('font-weight','600').attr('fill','#0c0e12').text('Müller AG');
+  svg.append('text').attr('x',gx).attr('y',gy-10).attr('text-anchor','middle').attr('font-family','Playfair Display').attr('font-size','14').attr('font-weight','600').attr('fill','#6b4d12').text('Golden Record');
+  svg.append('text').attr('x',gx).attr('y',gy+10).attr('text-anchor','middle').attr('font-size','12').attr('font-weight','600').attr('fill','#334155').text('Müller AG');
   svg.append('text').attr('x',gx).attr('y',gy+27).attr('text-anchor','middle').attr('font-size','11').attr('fill','#5e5e5e').text('CH-8000 Zürich');
   // animated travelling dots
   function animateDot(x1,y1,x2,y2,delay,color){
@@ -563,14 +762,14 @@ $$('.langbar button').forEach(b=>b.addEventListener('click', ()=>{
 
 // ============ COUNT-UP ANIMATION ============
 function countUp(){
-  $$('.bigstat .v').forEach(el=>{
-    const m = el.textContent.match(/^(\d[\d\s]*)/);
+  $$('.hero-stat .val').forEach(el=>{
+    const m = el.textContent.match(/^(\d[\d\s.,]*)/);
     if(!m) return;
     const finalTxt = el.innerHTML;
-    const target = parseInt(m[1].replace(/\s/g,''),10);
-    if(target < 100) return;
+    const target = parseInt(m[1].replace(/[\s.,]/g,''),10);
+    if(target < 10) return;
     el.innerHTML = finalTxt.replace(m[1],'0');
-    let start = null, dur = 1400;
+    let start = null, dur = 1200;
     function step(ts){
       if(!start) start = ts;
       const p = Math.min(1,(ts-start)/dur);
@@ -584,8 +783,22 @@ function countUp(){
   });
 }
 
+// ============ SCROLL REVEAL ============
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.animationDelay = '0.1s';
+      e.target.classList.add('fade-in');
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:0.1});
+
 render();
-setTimeout(countUp, 200);
+setTimeout(countUp, 300);
+setTimeout(()=>{
+  $$('.card, .gap-item, .tstep, .moat').forEach(el=>observer.observe(el));
+},200);
 </script>
 </body>
 </html>
